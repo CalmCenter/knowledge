@@ -59,6 +59,19 @@
     "资治通鉴解读": "复盘历史事件、人物选择与权力结构，提炼处世规律。"
   };
 
+  const CATEGORY_STATUS = {
+    "饭局社交攻略": "completed",
+    "情绪沟通课程": "completed",
+    "道德经解读": "ongoing",
+    "读书知识": "ongoing",
+    "资治通鉴解读": "ongoing"
+  };
+
+  function categoryStatusBadge(label) {
+    const isDone = CATEGORY_STATUS[label] === "completed";
+    return `<span class="status-pill ${isDone ? "is-done" : "is-ongoing"}">${isDone ? "已完结" : "未完结"}</span>`;
+  }
+
   const CATEGORY_ICONS = {
     "道德经解读": '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 4a4 4 0 0 1 0 8 4 4 0 0 0 0 8"></path></svg>',
     "情绪沟通课程": '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a7 7 0 0 1-7 7H8l-4 2 1.2-3.6A7 7 0 1 1 21 12Z"></path><path d="M9 11h6M9 14h4"></path></svg>',
@@ -1486,18 +1499,31 @@
 
     const counts = new Map();
     const visitedCounts = new Map();
+    const audioCounts = new Map();
     notes.forEach((note) => {
       counts.set(note.categoryLabel, (counts.get(note.categoryLabel) || 0) + 1);
       if (state.visited.has(note.id)) {
         visitedCounts.set(note.categoryLabel, (visitedCounts.get(note.categoryLabel) || 0) + 1);
       }
+      if (noteAudioConfig(note.id)) {
+        audioCounts.set(note.categoryLabel, (audioCounts.get(note.categoryLabel) || 0) + 1);
+      }
     });
 
-    els.homeCategories.innerHTML = categories
+    const activeCatLabel = selectedNote()?.categoryLabel || categories[0]?.label;
+    const activeCat = categories.find((c) => c.label === activeCatLabel) || categories[0];
+    const otherCats = categories.filter((c) => c.label !== activeCat?.label);
+    const orderedCats = activeCat ? [activeCat, ...otherCats] : categories;
+
+    els.homeCategories.innerHTML = orderedCats
       .map((category, index) => {
-        const catNotes = notes.filter((n) => n.categoryLabel === category.label);
+        const catNotes = notes
+          .filter((n) => n.categoryLabel === category.label)
+          .slice()
+          .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
         const total = counts.get(category.label) || 0;
         const done = visitedCounts.get(category.label) || 0;
+        const audioNum = audioCounts.get(category.label) || 0;
         const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
         const barWidth = done > 0 ? Math.max(6, pct) : 0;
         const progressBar = `<div class="cat-progress-bar" aria-hidden="true"><span style="width:${barWidth}%"></span></div>`;
@@ -1505,46 +1531,57 @@
         const icon = CATEGORY_ICONS[category.label] || CATEGORY_ICONS["读书知识"];
         const resumeLabel = last ? prettyTitle(last.title) : "从头开始";
         const progressMeta = done > 0 ? `<span class="category-progress-meta"><b>已读 ${done}/${total}</b><i>→</i></span>` : `<i>→</i>`;
-        const isFeatured = index === categories.length - 1;
+        const statusBadge = categoryStatusBadge(category.label);
+        const isTall = index === 0;
 
-        if (isFeatured) {
-          const picks = catNotes.slice(0, 3);
-          return `<div class="home-category is-featured" data-cat-wrap="${escapeHtml(category.label)}">
-            <div class="home-category-main" role="button" tabindex="0" data-category="${escapeHtml(category.label)}">
-              <div class="home-category-head">
+        if (isTall) {
+          const lastIdx = last ? Math.max(0, catNotes.findIndex((n) => n.id === last.id)) : 0;
+          const startIdx = Math.max(0, Math.min(lastIdx, Math.max(0, catNotes.length - 4)));
+          const picks = catNotes.slice(startIdx, startIdx + 4);
+          const midKpi =
+            audioNum > 0
+              ? `<span><strong>${audioNum}</strong>集播客</span>`
+              : `<span><strong>${new Set(catNotes.flatMap((n) => n.themes || [])).size}</strong>个主题</span>`;
+          return `<div class="home-category bento-tall" data-cat-wrap="${escapeHtml(category.label)}">
+            <div class="bento-tall-head" role="button" tabindex="0" data-category="${escapeHtml(category.label)}">
+              <div class="bento-eyebrow">上次在读 ${statusBadge}</div>
+              <div class="bento-tall-title-row">
                 <span class="cat-icon" aria-hidden="true">${icon}</span>
-                <div class="home-category-top">
-                  <h3>${escapeHtml(category.label)}</h3>
-                  <span class="home-category-count">${total} 篇</span>
-                </div>
+                <h3>${escapeHtml(category.label)}</h3>
               </div>
-              <p>${escapeHtml(CATEGORY_COPY[category.label] || category.description || "")}</p>
-              <div class="home-category-foot">
-                <div class="category-progress-row"><span>${escapeHtml(resumeLabel)}</span>${progressMeta}</div>
+              <p class="bento-tall-desc">${escapeHtml(CATEGORY_COPY[category.label] || category.description || "")}</p>
+              <div class="bento-kpi">
+                <span><strong>${total}</strong>篇精读</span>
+                ${midKpi}
+                <span><strong>${pct}%</strong>已读进度</span>
               </div>
             </div>
-            <div class="featured-picks">
-              <div class="featured-picks-label">精选入口</div>
+            <div class="bento-picks">
               ${picks
-                .map(
-                  (p) =>
-                    `<button class="featured-pick-btn" type="button" data-pick-id="${escapeHtml(p.id)}"><em>${escapeHtml(p.order || "")}</em><span>${escapeHtml(prettyTitle(p.seriesEntryTitle || p.title))}</span><i>→</i></button>`
-                )
+                .map((p) => {
+                  const isLast = last && p.id === last.id;
+                  return `<button class="featured-pick-btn${isLast ? " is-last" : ""}" type="button" data-pick-id="${escapeHtml(p.id)}"><em>${escapeHtml(p.order || "")}</em><span>${escapeHtml(prettyTitle(p.seriesEntryTitle || p.title))}</span>${isLast ? '<b class="pick-last-tag">上次</b>' : ""}<i>→</i></button>`;
+                })
                 .join("")}
+            </div>
+            <div class="home-category-foot" role="button" tabindex="0" data-category="${escapeHtml(category.label)}">
+              <div class="category-progress-row"><span>上次读到：${escapeHtml(resumeLabel)}</span><span class="category-progress-meta"><b>继续精读</b><i>→</i></span></div>
             </div>
             ${progressBar}
           </div>`;
         }
 
+        const copyText = CATEGORY_COPY[category.label] || category.description || "";
+        const audioTag = audioNum > 0 ? ` · ${audioNum} 集可听` : "";
         return `<button class="home-category" type="button" data-category="${escapeHtml(category.label)}">
           <div class="home-category-head">
             <span class="cat-icon" aria-hidden="true">${icon}</span>
             <div class="home-category-top">
-              <h3>${escapeHtml(category.label)}</h3>
+              <span class="home-category-title-wrap"><h3>${escapeHtml(category.label)}</h3>${statusBadge}</span>
               <span class="home-category-count">${total} 篇</span>
             </div>
           </div>
-          <p>${escapeHtml(CATEGORY_COPY[category.label] || category.description || "")}</p>
+          <p>${escapeHtml(copyText)}${audioNum > 0 ? `<span class="cat-audio-hint">${escapeHtml(audioTag)}</span>` : ""}</p>
           <div class="home-category-foot">
             <div class="category-progress-row"><span>${escapeHtml(resumeLabel)}</span>${progressMeta}</div>
           </div>
@@ -1612,16 +1649,20 @@
       .map(
         ({ category, items }) => `
         <section class="tree-group" data-category="${escapeHtml(category.label)}">
-          <div class="tree-heading"><span>${escapeHtml(category.label)}</span><small>${items.length} 篇</small></div>
+          <div class="tree-heading"><span class="home-category-title-wrap"><span>${escapeHtml(category.label)}</span>${categoryStatusBadge(category.label)}</span><small>${items.length} 篇</small></div>
           <div class="tree-notes">
             ${items
               .map((note) => {
                 const active = note.id === state.selectedId ? " active" : "";
                 const visited = state.visited.has(note.id) ? " is-visited" : "";
                 const audioMark = noteAudioConfig(note.id) ? audioSvg : "";
-                return `<button class="tree-note${active}${visited}" type="button" data-id="${escapeHtml(note.id)}">
+                const titleText = String(note.title || "");
+    const sidebarTitle = note.order
+      ? titleText.replace(new RegExp(`^${String(note.order).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`), "")
+      : titleText;
+    return `<button class="tree-note${active}${visited}" type="button" data-id="${escapeHtml(note.id)}">
                   <span class="tree-note-order">${escapeHtml(note.order || "--")}</span>
-                  <span class="tree-note-title">${escapeHtml(prettyTitle(note.title))}${audioMark}</span>
+                  <span class="tree-note-title">${escapeHtml(prettyTitle(sidebarTitle))}${audioMark}</span>
                 </button>`;
               })
               .join("")}
@@ -1695,17 +1736,31 @@
   }
 
   function renderHistoryContext(note) {
-    const events = (note.events || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+    const events = (note.events || []).map((item) => `<span class="meta-event-item">${escapeHtml(item)}</span>`).join("");
     const people = (note.people || [])
       .map((item) => `<button class="person-filter" type="button" data-filter="${escapeHtml(item)}">${escapeHtml(item)}</button>`)
       .join("");
-    const relations = (note.relations || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
-    return `<section class="history-context" aria-label="历史坐标">
-      <div><strong>历史时期</strong><p>${escapeHtml(note.period || "待确认")}</p></div>
-      ${events ? `<div><strong>关键事件</strong><ul>${events}</ul></div>` : ""}
-      ${people ? `<div><strong>关键人物</strong><div class="history-people">${people}</div></div>` : ""}
-      ${relations ? `<details><summary>人物与权力关系</summary><ul>${relations}</ul></details>` : ""}
-    </section>`;
+    const relations = (note.relations || [])
+      .map((item) => `<li>${escapeHtml(String(item).replace(/\s*->\s*/g, " → "))}</li>`)
+      .join("");
+    const counts = [];
+    if ((note.events || []).length) counts.push(`${note.events.length} 事件`);
+    if ((note.people || []).length) counts.push(`${note.people.length} 人物`);
+    if ((note.relations || []).length) counts.push(`${note.relations.length} 关系`);
+    const summaryMeta = counts.join(" · ");
+    return `<details class="history-context" aria-label="历史坐标">
+      <summary>
+        <span class="fold-chip">历史坐标</span>
+        <strong class="fold-title">${escapeHtml(note.period || "待确认")}</strong>
+        ${summaryMeta ? `<em class="fold-meta">${escapeHtml(summaryMeta)}</em>` : ""}
+      </summary>
+      <dl class="history-archive">
+        <div class="history-row"><dt>时期</dt><dd class="history-period">${escapeHtml(note.period || "待确认")}</dd></div>
+        ${events ? `<div class="history-row"><dt>事件</dt><dd class="history-events">${events}</dd></div>` : ""}
+        ${people ? `<div class="history-row"><dt>人物</dt><dd class="history-people">${people}</dd></div>` : ""}
+        ${relations ? `<div class="history-row"><dt>关系</dt><dd class="history-relations"><ul class="history-rel-list">${relations}</ul></dd></div>` : ""}
+      </dl>
+    </details>`;
   }
 
   function renderStageDirectory(note) {
@@ -1749,8 +1804,12 @@
       })
       .join("");
 
-    const open = window.matchMedia("(max-width: 760px)").matches ? "" : " open";
-    return `<details class="stage-directory"${open}><summary><span>阶段专题</span><strong>${escapeHtml(note.historyStageTitle)}</strong></summary><div class="stage-directory-body"><nav class="stage-topic-list" aria-label="本阶段专题">${topicButtons}</nav><section class="current-series-directory" aria-label="当前专题文章"><div><small>当前专题</small><h4>${escapeHtml(currentTopic.title)}</h4></div><ol>${taskButtons}</ol></section></div></details>`;
+    const taskIdx = currentTopic.notes.findIndex((item) => item.id === note.id);
+    const progressText =
+      currentTopic.notes.length > 1 && taskIdx >= 0
+        ? `${currentTopic.title} · ${taskIdx + 1}/${currentTopic.notes.length}`
+        : currentTopic.title;
+    return `<details class="stage-directory"><summary><span class="fold-chip">阶段专题</span><strong class="fold-title">${escapeHtml(progressText)}</strong><em class="fold-meta">${escapeHtml(note.historyStageTitle)}</em></summary><div class="stage-directory-body"><nav class="stage-topic-list" aria-label="本阶段专题">${topicButtons}</nav><section class="current-series-directory" aria-label="当前专题文章"><div><small>当前专题</small><h4>${escapeHtml(currentTopic.title)}</h4></div><ol>${taskButtons}</ol></section></div></details>`;
   }
 
   function renderArticleNav(note) {
@@ -1816,8 +1875,28 @@
     </section>`;
 
     const tocEntries = [];
-    const sectionsHtml = sections
+    const hasLeadSummary =
+      sections.length > 0 && /(?:一句话看懂|本节概览|核心结论)/.test(stripInline(String(sections[0].title || "")));
+    const leadSectionHtml = hasLeadSummary
+      ? (() => {
+          const sec0 = sections[0];
+          const cleanTitle = stripInline(String(sec0.title || "").replace(/^\d+\.\s*/, ""));
+          const id = slug(cleanTitle, 0);
+          tocEntries.push({ id, title: cleanTitle, sub: false });
+          const copyBtn = `<button class="section-copy-btn" type="button" data-copy-section="0" aria-label="复制本节内容">复制</button>`;
+          const rendered = renderMarkdown(sec0.content, note, 0);
+          return `<section class="content-section is-lead-summary" data-section-idx="0">
+            <div class="section-heading-row">
+              <h3 id="${id}" class="toc-anchor">${escapeHtml(cleanTitle)}</h3>
+              <div class="section-actions">${copyBtn}</div>
+            </div>
+            ${rendered.html}
+          </section>`;
+        })()
+      : "";
+    const bodySectionsHtml = sections
       .map((section, index) => {
+        if (hasLeadSummary && index === 0) return "";
         const cleanTitle = stripInline(String(section.title || "").replace(/^\d+\.\s*/, ""));
         const id = slug(cleanTitle, index);
         tocEntries.push({ id, title: cleanTitle, sub: false });
@@ -1840,8 +1919,7 @@
 
         const rendered = renderMarkdown(section.content, note, index);
         rendered.subHeadings.forEach((sub) => tocEntries.push({ id: sub.id, title: sub.title, sub: true }));
-        const isLead = index === 0 && /(?:一句话看懂|本节概览|核心结论)/.test(cleanTitle);
-        return `<section class="content-section${isLead ? " is-lead-summary" : ""}" data-section-idx="${index}">
+        return `<section class="content-section" data-section-idx="${index}">
           <div class="section-heading-row">
             <h3 id="${id}" class="toc-anchor">${escapeHtml(cleanTitle)}</h3>
             <div class="section-actions">${copyBtn}</div>
@@ -1850,6 +1928,10 @@
         </section>`;
       })
       .join("");
+    const metaStripsHtml =
+      stageDirectoryHtml || historyHtml
+        ? `<div class="reader-meta-strips">${stageDirectoryHtml}${historyHtml}</div>`
+        : "";
 
     els.detail.innerHTML = `
       <div class="reader-title-row">
@@ -1872,10 +1954,10 @@
         <span class="reader-meta-dot" aria-hidden="true">·</span>
         <span>约 ${readTime} 分钟阅读</span>
       </div>
-      ${stageDirectoryHtml}
+      ${leadSectionHtml}
+      ${metaStripsHtml}
       ${taxonomyHtml}
-      ${historyHtml}
-      ${sectionsHtml}
+      ${bodySectionsHtml}
       ${memoHtml}
       ${relatedHtml}
       ${navHtml}`;

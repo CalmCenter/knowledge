@@ -207,6 +207,186 @@ window.AUDIO_MAP = {
       }
     ]
   },
+  "reading-001刻意练习": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-001-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-002原则": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-002-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-003非暴力沟通": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-003-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-004被讨厌的勇气": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-004-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-005反脆弱": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-005-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-006人性的弱点": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-006-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-007影响力": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-007-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-008思考快与慢": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-008-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-009定位": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-009-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-010稀缺": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-010-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-011深度工作": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-011-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-012高效能人士的七个习惯": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-012-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-013清单革命": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-013-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-014麦肯锡方法": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-014-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-015活法": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-015-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-016卓有成效的管理者": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-016-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-017团队协作的五大障碍": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-017-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-018从0到1": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-018-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-019麦肯锡精英的谈判策略": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-019-yunxi.mp3"
+      }
+    ]
+  },
+  "reading-020洞察人性": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/books-020-yunxi.mp3"
+      }
+    ]
+  },
   "dao-de-jing-001-第一章 如何打开“众妙之门”？": {
     "tracks": [
       {
