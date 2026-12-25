@@ -314,5 +314,131 @@ window.AUDIO_MAP = {
         "src": "assets/audio/social-035-yunxi.mp3"
       }
     ]
+  },
+  "social-036-第36节 找准时机再插话": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-036-yunxi.mp3"
+      }
+    ]
+  },
+  "social-037-第37节 学会放低姿态": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-037-yunxi.mp3"
+      }
+    ]
+  },
+  "social-038-第38节 什么场合说什么话": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-038-yunxi.mp3"
+      }
+    ]
+  },
+  "social-039-第39节 管好自己的嘴巴": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-039-yunxi.mp3"
+      }
+    ]
+  },
+  "social-040-第40节 善意表达(上)": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-040-yunxi.mp3"
+      }
+    ]
+  },
+  "social-041-第41节 善意表达(下)": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-041-yunxi.mp3"
+      }
+    ]
+  },
+  "social-042-第42节 学会倾听技巧": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-042-yunxi.mp3"
+      }
+    ]
+  },
+  "social-043-第43节 告别尬聊": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-043-yunxi.mp3"
+      }
+    ]
+  },
+  "social-044-第44节 礼貌拒绝(上)": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-044-yunxi.mp3"
+      }
+    ]
+  },
+  "social-045-第45节 礼貌拒绝(下)": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-045-yunxi.mp3"
+      }
+    ]
+  },
+  "social-046-第46节 不喝酒的应酬": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-046-yunxi.mp3"
+      }
+    ]
+  },
+  "social-047-第47节 社会运作法则": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-047-yunxi.mp3"
+      }
+    ]
+  },
+  "social-048-第48节 职场关系": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-048-yunxi.mp3"
+      }
+    ]
+  },
+  "social-049-第49节 职场关系经营": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/social-049-yunxi.mp3"
+      }
+    ]
   }
 };
