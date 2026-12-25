@@ -8,11 +8,16 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="qifan 知识库">
-  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="description" content="个人精读知识库：道德经、情绪沟通、读书知识、饭局社交攻略与资治通鉴解读，支持 AI 播客收听与折叠屏阅读。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="qifan 知识库">
+  <meta property="og:description" content="把零散资料沉淀为可复用的知识：198 篇精读内容、44 个核心主题、35 集 AI 播客音频。">
+  <meta property="og:url" content="https://calmcenter.github.io/knowledge/">
+  <link rel="manifest" href="manifest.webmanifest?v=20261225">
   <link rel="icon" type="image/svg+xml" href="assets/images/app-icon.svg">
   <link rel="apple-touch-icon" href="assets/images/app-icon.svg">
   <title>qifan 知识库</title>
-  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261225">
 </head>
 <body class="home-view">
   <header class="site-header" id="siteHeader">
@@ -82,6 +87,11 @@
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
           <input id="readerSearch" type="search" placeholder="筛选当前分类">
         </label>
+        <div class="tree-filters" id="treeFilters" role="tablist" aria-label="筛选文章">
+          <button type="button" role="tab" data-tree-filter="all" aria-selected="true">全部</button>
+          <button type="button" role="tab" data-tree-filter="audio" aria-selected="false">可听</button>
+          <button type="button" role="tab" data-tree-filter="fav" aria-selected="false">收藏</button>
+        </div>
       </div>
       <div class="chapter-tree" id="chapterTree"></div>
     </aside>
@@ -133,6 +143,36 @@
     <button class="back-to-top" id="backToTop" type="button" aria-label="回到顶部" title="回到顶部">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
     </button>
+
+    <section class="audio-player" id="audioPlayer" aria-label="音频播放器" aria-hidden="true">
+      <audio id="podcastAudio" preload="metadata"></audio>
+      <div class="ap-head">
+        <div class="ap-info">
+          <span class="ap-badge" id="apBadge">AI 播客</span>
+          <strong id="apTitle">第01节 饭局解密</strong>
+        </div>
+        <div class="ap-head-right">
+          <div class="ap-voices" id="apVoices" role="group" aria-label="切换音色"></div>
+          <button class="ap-close" id="apClose" type="button" aria-label="关闭播放器">×</button>
+        </div>
+      </div>
+      <div class="ap-progress-row">
+        <span class="ap-time" id="apCurrent">00:00</span>
+        <input class="ap-seek" id="apSeek" type="range" min="0" max="1000" value="0" aria-label="播放进度">
+        <span class="ap-time" id="apDuration">00:00</span>
+      </div>
+      <div class="ap-controls">
+        <button class="ap-btn-toggle" id="apAutoplay" type="button" aria-pressed="false" title="播完自动接下一节">连播</button>
+        <button class="ap-btn-text" id="apBack15" type="button" aria-label="后退 15 秒">-15s</button>
+        <button class="ap-play" id="apPlay" type="button" aria-label="播放或暂停">
+          <svg id="apPlayIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.14v14l11-7-11-7Z"></path></svg>
+        </button>
+        <button class="ap-btn-text" id="apFwd15" type="button" aria-label="快进 15 秒">+15s</button>
+        <button class="ap-btn-rate" id="apRate" type="button" aria-label="切换倍速">1x</button>
+        <button class="ap-btn-toggle" id="apSleep" type="button" aria-pressed="false" title="睡眠定时停止">定时</button>
+      </div>
+      <div class="ap-status" id="apStatus" hidden></div>
+    </section>
 
     <nav class="mobile-bottom-bar" id="mobileBottomBar" aria-label="单手阅读操作">
       <button type="button" id="mbChapters">
@@ -232,7 +272,15 @@
     <button class="lightbox-x" id="lightboxBtn" type="button" aria-label="关闭">×</button>
   </div>
 
-  <script src="assets/js/data.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/data.js?v=20261225"></script>
+  <script src="assets/js/audio-map.js?v=20261225"></script>
+  <script src="assets/js/app.js?v=20261225"></script>
+  <script>
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js?v=20261225").catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

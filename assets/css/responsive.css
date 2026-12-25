@@ -582,6 +582,28 @@
     height: 38px;
   }
 
+  .audio-player {
+    right: 10px;
+    left: 10px;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    width: auto;
+    transform: translateY(16px);
+    padding: 10px 12px 12px;
+  }
+
+  .audio-player.is-open {
+    transform: translateY(0);
+  }
+
+  .ap-head {
+    flex-wrap: wrap;
+    gap: 6px 8px;
+  }
+
+  .ap-head-right {
+    margin-left: auto;
+  }
+
   .section-copy-btn {
     opacity: 0.72;
   }

@@ -314,66 +314,514 @@
     return pool[idx];
   }
 
+  const AUDIO_RATES = [0.75, 1, 1.25, 1.5, 2];
+  const AUDIO_VOICE_KEY = "qifan-audio-voice";
+  const AUDIO_RATE_KEY = "qifan-audio-rate";
+  const PLAY_SVG = '<path d="M8 5.14v14l11-7-11-7Z"></path>';
+  const PAUSE_SVG = '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>';
+
+  const ap = {
+    wrap: $("audioPlayer"),
+    audio: $("podcastAudio"),
+    badge: $("apBadge"),
+    title: $("apTitle"),
+    voices: $("apVoices"),
+    close: $("apClose"),
+    current: $("apCurrent"),
+    seek: $("apSeek"),
+    duration: $("apDuration"),
+    back15: $("apBack15"),
+    play: $("apPlay"),
+    playIcon: $("apPlayIcon"),
+    fwd15: $("apFwd15"),
+    rate: $("apRate"),
+    autoplay: $("apAutoplay"),
+    sleep: $("apSleep"),
+    status: $("apStatus")
+  };
+
+  const AUDIO_AUTO_KEY = "qifan-audio-autoplay";
+  const SLEEP_MODES = [
+    { id: "off", label: "定时", mins: 0 },
+    { id: "end", label: "本节完", mins: 0 },
+    { id: "15", label: "15分", mins: 15 },
+    { id: "30", label: "30分", mins: 30 }
+  ];
+
+  let apNoteId = null;
+  let apTrackId = localStorage.getItem(AUDIO_VOICE_KEY) || "";
+  let apRateIdx = Math.max(0, AUDIO_RATES.indexOf(Number(localStorage.getItem(AUDIO_RATE_KEY)) || 1));
+  let apAutoplay = localStorage.getItem(AUDIO_AUTO_KEY) === "true";
+  let apSleepIdx = 0;
+  let apSleepEndAt = 0;
+  let apSleepTick = null;
+  let apSeeking = false;
+  let apMode = "idle"; // "audio" | "tts" | "idle"
+  let apLastSaveAt = 0;
+  let treeFilterMode = "all"; // "all" | "audio" | "fav"
+
+  function syncAudioPrefsUi() {
+    if (ap.autoplay) {
+      ap.autoplay.setAttribute("aria-pressed", String(apAutoplay));
+    }
+    if (ap.sleep) {
+      const m = SLEEP_MODES[apSleepIdx];
+      const active = m.id !== "off";
+      ap.sleep.setAttribute("aria-pressed", String(active));
+      if (m.mins > 0 && apSleepEndAt > Date.now()) {
+        const left = Math.max(1, Math.ceil((apSleepEndAt - Date.now()) / 60000));
+        ap.sleep.textContent = `${left}分`;
+      } else {
+        ap.sleep.textContent = m.label;
+      }
+    }
+  }
+
+  function clearSleepTimer() {
+    clearInterval(apSleepTick);
+    apSleepTick = null;
+    apSleepEndAt = 0;
+  }
+
+  function cycleSleepTimer() {
+    clearSleepTimer();
+    apSleepIdx = (apSleepIdx + 1) % SLEEP_MODES.length;
+    const mode = SLEEP_MODES[apSleepIdx];
+    if (mode.mins > 0) {
+      apSleepEndAt = Date.now() + mode.mins * 60000;
+      apSleepTick = window.setInterval(() => {
+        if (Date.now() >= apSleepEndAt) {
+          clearSleepTimer();
+          apSleepIdx = 0;
+          if (ap.audio) try { ap.audio.pause(); } catch {}
+          if (state.ttsSpeaking) stopTts();
+          showApStatus("已按定时自动暂停");
+          syncAudioPrefsUi();
+          syncTtsUi();
+        } else {
+          syncAudioPrefsUi();
+        }
+      }, 15000);
+      showApStatus(`将在 ${mode.mins} 分钟后自动暂停`);
+    } else if (mode.id === "end") {
+      showApStatus("将在本节播完后自动暂停");
+    } else {
+      showApStatus("");
+    }
+    syncAudioPrefsUi();
+  }
+
+  function getNextAudioNote(noteId) {
+    const cur = notes.find((n) => n.id === noteId);
+    if (!cur) return null;
+    const sameCat = notes
+      .filter((n) => n.categoryLabel === cur.categoryLabel)
+      .slice()
+      .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+    const idx = sameCat.findIndex((n) => n.id === noteId);
+    if (idx < 0) return null;
+    for (let i = idx + 1; i < sameCat.length; i++) {
+      if (noteAudioConfig(sameCat[i].id)) return sameCat[i];
+    }
+    return null;
+  }
+
+  function downloadDailyCardImage(dailyNote, quote) {
+    const tone = document.documentElement.getAttribute("data-paper-tone") || "white";
+    const palettes = {
+      white: { bg: "#f1f4f2", card: "#ffffff", line: "#d8e3db", brand: "#227441", head: "#18231e", muted: "#5c6d64", soft: "#ecf5ef" },
+      warm: { bg: "#f1ece2", card: "#fbf8f1", line: "#e0d6c4", brand: "#227441", head: "#231d15", muted: "#6c6255", soft: "#eee7da" },
+      sage: { bg: "#e7efe9", card: "#f2f7f3", line: "#cadbcf", brand: "#227441", head: "#17241c", muted: "#55665c", soft: "#e2ede5" },
+      dark: { bg: "#161b18", card: "#1f2622", line: "#334239", brand: "#55c07d", head: "#eef4f0", muted: "#93a49a", soft: "#23372b" }
+    };
+    const p = palettes[tone] || palettes.white;
+    const W = 720;
+    const H = 960;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Background
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Card with soft rounded corners
+    const pad = 56;
+    const cw = W - pad * 2;
+    const ch = H - pad * 2;
+    ctx.fillStyle = p.card;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad, cw, ch, 28);
+    ctx.fill();
+    ctx.strokeStyle = p.line;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Top badge
+    ctx.fillStyle = p.soft;
+    ctx.beginPath();
+    ctx.roundRect(pad + 44, pad + 56, 118, 38, 19);
+    ctx.fill();
+    ctx.fillStyle = p.brand;
+    ctx.font = '600 20px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText("今日签", pad + 72, pad + 82);
+
+    ctx.fillStyle = p.muted;
+    ctx.font = '500 20px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText(`${dailyNote.categoryLabel} · ${dailyNote.order || ""}`, pad + 180, pad + 82);
+
+    // Wrapped quote text
+    ctx.fillStyle = p.head;
+    ctx.font = '600 34px "Microsoft YaHei", "PingFang SC", sans-serif';
+    const maxW = cw - 88;
+    const chars = [...String(quote || "")];
+    const lines = [];
+    let line = "";
+    for (const ch of chars) {
+      if (ctx.measureText(line + ch).width > maxW && line) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line += ch;
+      }
+    }
+    if (line) lines.push(line);
+
+    const lineH = 58;
+    const blockH = lines.length * lineH;
+    let y = pad + Math.max(220, (ch - 260 - blockH) / 2 + 120);
+    for (const ln of lines.slice(0, 7)) {
+      ctx.fillText(ln, pad + 44, y);
+      y += lineH;
+    }
+
+    // Divider & footer
+    const footY = pad + ch - 138;
+    ctx.strokeStyle = p.line;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad + 44, footY);
+    ctx.lineTo(pad + cw - 44, footY);
+    ctx.stroke();
+
+    ctx.fillStyle = p.muted;
+    ctx.font = '500 20px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText(`出处 · ${prettyTitle(dailyNote.title)}`, pad + 44, footY + 48);
+
+    ctx.fillStyle = p.brand;
+    ctx.font = '700 20px "Microsoft YaHei", "PingFang SC", sans-serif';
+    ctx.fillText("qifan 知识库", pad + 44, footY + 86);
+
+    const d = new Date();
+    const dateStr = `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
+    ctx.fillStyle = p.muted;
+    ctx.font = '500 18px "Microsoft YaHei", "PingFang SC", sans-serif';
+    const dw = ctx.measureText(dateStr).width;
+    ctx.fillText(dateStr, pad + cw - 44 - dw, footY + 86);
+
+    const link = document.createElement("a");
+    link.download = `qifan-今日签-${dailyNote.order || "card"}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }
+
+  function exportUserBackup() {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith("qifan-")) {
+        data[k] = localStorage.getItem(k);
+      }
+    }
+    const payload = { version: 1, exportedAt: new Date().toISOString(), data };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const d = new Date();
+    const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `qifan-backup-${stamp}.json`;
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return Object.keys(data).length;
+  }
+
+  function importUserBackup(file, onDone) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || "{}"));
+        const map = parsed && typeof parsed.data === "object" ? parsed.data : parsed;
+        if (!map || typeof map !== "object") throw new Error("格式无效");
+        let count = 0;
+        for (const [k, v] of Object.entries(map)) {
+          if (k.startsWith("qifan-") && typeof v === "string") {
+            localStorage.setItem(k, v);
+            count++;
+          }
+        }
+        state.visited = loadVisited();
+        state.favorites = new Set(loadJsonArray(FAVORITES_KEY));
+        applyFontSize(localStorage.getItem(FONT_KEY) || "md");
+        applyPaperTone(localStorage.getItem(PAPER_KEY) || "white");
+        applyFoldSplit(localStorage.getItem(SPLIT_KEY) === "true");
+        renderHome();
+        if (document.body.classList.contains("reader-view")) {
+          renderTree();
+          renderDetail();
+        }
+        onDone(true, `已恢复 ${count} 项记录`);
+      } catch {
+        onDone(false, "备份文件格式不对，导入失败");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function noteAudioConfig(noteId) {
+    const map = window.AUDIO_MAP || {};
+    const cfg = map[noteId];
+    return cfg && Array.isArray(cfg.tracks) && cfg.tracks.length ? cfg : null;
+  }
+
+  function audioPosKey(noteId) {
+    return `qifan-audio-pos:${noteId}`;
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }
+
+  function clearReadingHighlight() {
+    els.detail.querySelectorAll(".content-section.is-reading-now").forEach((el) => el.classList.remove("is-reading-now"));
+  }
+
+  function showApStatus(msg) {
+    if (!ap.status) return;
+    if (msg) {
+      ap.status.textContent = msg;
+      ap.status.hidden = false;
+    } else {
+      ap.status.hidden = true;
+      ap.status.textContent = "";
+    }
+  }
+
+  function syncMediaSession(note, track) {
+    if (!("mediaSession" in navigator) || !note) return;
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: prettyTitle(note.title),
+        artist: track ? `qifan 知识库 · ${track.label}` : "qifan 知识库",
+        album: note.categoryLabel || "精读课程"
+      });
+      navigator.mediaSession.setActionHandler("play", () => ap.audio?.play());
+      navigator.mediaSession.setActionHandler("pause", () => ap.audio?.pause());
+      navigator.mediaSession.setActionHandler("seekbackward", () => {
+        if (ap.audio) ap.audio.currentTime = Math.max(0, ap.audio.currentTime - 15);
+      });
+      navigator.mediaSession.setActionHandler("seekforward", () => {
+        if (ap.audio) ap.audio.currentTime = Math.min(ap.audio.duration || 0, ap.audio.currentTime + 15);
+      });
+    } catch {}
+  }
+
   function stopTts() {
     ttsToken++;
     state.ttsSpeaking = false;
+    clearReadingHighlight();
     try {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     } catch {}
+    if (apMode === "tts") {
+      apMode = "idle";
+      ap.wrap?.classList.remove("is-open");
+      ap.wrap?.setAttribute("aria-hidden", "true");
+    }
     syncTtsUi();
   }
 
+  function closeAudioPlayer() {
+    stopTts();
+    if (ap.audio) {
+      try { ap.audio.pause(); } catch {}
+    }
+    apMode = "idle";
+    ap.wrap?.classList.remove("is-open");
+    ap.wrap?.setAttribute("aria-hidden", "true");
+    syncTtsUi();
+  }
+
+  function isAudioPlaying() {
+    return apMode === "audio" && ap.audio && !ap.audio.paused;
+  }
+
   function syncTtsUi() {
+    const active = isAudioPlaying() || state.ttsSpeaking;
+    const note = selectedNote();
+    const hasMp3 = Boolean(note && noteAudioConfig(note.id));
     const btn = els.detail.querySelector(".tts-btn");
-    const rateBtn = els.detail.querySelector(".tts-rate-btn");
     if (btn) {
-      btn.setAttribute("aria-pressed", String(state.ttsSpeaking));
+      btn.setAttribute("aria-pressed", String(active));
       const sp = btn.querySelector("span");
-      if (sp) sp.textContent = state.ttsSpeaking ? "停止" : "朗读";
+      if (sp) sp.textContent = active ? "暂停" : hasMp3 ? "收听" : "朗读";
     }
-    if (rateBtn) {
-      rateBtn.hidden = !state.ttsSpeaking;
-      rateBtn.textContent = `${TTS_RATES[state.ttsRateIdx]}x`;
-    }
+    const rateBtn = els.detail.querySelector(".tts-rate-btn");
+    if (rateBtn) rateBtn.hidden = true;
+    if (ap.playIcon) ap.playIcon.innerHTML = active ? PAUSE_SVG : PLAY_SVG;
+    if (ap.rate) ap.rate.textContent = `${AUDIO_RATES[apRateIdx]}x`;
     const mbTts = $("mbTts");
     if (mbTts) {
-      mbTts.setAttribute("aria-pressed", String(state.ttsSpeaking));
+      mbTts.setAttribute("aria-pressed", String(active));
       const msp = mbTts.querySelector("span");
-      if (msp) msp.textContent = state.ttsSpeaking ? "停止" : "朗读";
+      if (msp) msp.textContent = active ? "暂停" : hasMp3 ? "收听" : "朗读";
     }
   }
 
-  function splitSpeechChunks(text) {
-    const clean = String(text || "").replace(/\s+/g, " ").trim();
-    const sentences = clean.match(/[^。！？；\n]+[。！？；]?/g) || [clean];
-    const chunks = [];
-    let buf = "";
-    for (const s of sentences) {
-      if ((buf + s).length > 120 && buf) {
-        chunks.push(buf.trim());
-        buf = s;
-      } else {
-        buf += s;
-      }
+  function openPodcastPlayer(note, preferredTrackId, autoPlay = true) {
+    const cfg = note ? noteAudioConfig(note.id) : null;
+    if (!cfg || !ap.audio) return false;
+    stopTts();
+    apMode = "audio";
+    apNoteId = note.id;
+
+    const chosenTrack =
+      cfg.tracks.find((t) => t.id === (preferredTrackId || apTrackId)) || cfg.tracks[0];
+    apTrackId = chosenTrack.id;
+    localStorage.setItem(AUDIO_VOICE_KEY, apTrackId);
+
+    ap.badge.textContent = "AI 播客";
+    ap.title.textContent = prettyTitle(note.title);
+    showApStatus("");
+    ap.back15.hidden = false;
+    ap.fwd15.hidden = false;
+    ap.seek.disabled = false;
+
+    if (cfg.tracks.length > 1) {
+      ap.voices.innerHTML = cfg.tracks
+        .map(
+          (t) =>
+            `<button class="ap-voice-btn${t.id === chosenTrack.id ? " active" : ""}" type="button" data-voice-id="${escapeHtml(t.id)}">${escapeHtml(t.label)}</button>`
+        )
+        .join("");
+      ap.voices.querySelectorAll("[data-voice-id]").forEach((vbtn) =>
+        vbtn.addEventListener("click", () => {
+          if (vbtn.dataset.voiceId === apTrackId) return;
+          const ratio = ap.audio.duration ? ap.audio.currentTime / ap.audio.duration : 0;
+          const wasPlaying = !ap.audio.paused;
+          openPodcastPlayer(note, vbtn.dataset.voiceId, wasPlaying);
+          const onMeta = () => {
+            if (ap.audio.duration && ratio > 0) {
+              ap.audio.currentTime = Math.min(ap.audio.duration - 0.5, ratio * ap.audio.duration);
+            }
+            ap.audio.removeEventListener("loadedmetadata", onMeta);
+          };
+          ap.audio.addEventListener("loadedmetadata", onMeta);
+        })
+      );
+    } else {
+      ap.voices.innerHTML = "";
     }
-    if (buf.trim()) chunks.push(buf.trim());
-    return chunks;
+
+    const absSrc = new URL(chosenTrack.src, window.location.href).href;
+    const isSameSrc = ap.audio.src === absSrc;
+    if (!isSameSrc) {
+      ap.audio.src = chosenTrack.src;
+      const savedSec = Number(localStorage.getItem(audioPosKey(note.id))) || 0;
+      const restore = () => {
+        if (savedSec > 2 && savedSec < (ap.audio.duration || 0) - 5) {
+          ap.audio.currentTime = savedSec;
+        }
+        ap.duration.textContent = formatTime(ap.audio.duration);
+        ap.audio.removeEventListener("loadedmetadata", restore);
+      };
+      ap.audio.addEventListener("loadedmetadata", restore);
+    }
+    ap.audio.playbackRate = AUDIO_RATES[apRateIdx];
+    ap.wrap?.classList.add("is-open");
+    ap.wrap?.setAttribute("aria-hidden", "false");
+    syncMediaSession(note, chosenTrack);
+
+    if (autoPlay) {
+      ap.audio.play().catch(() => {
+        showApStatus("请再点一下绿色播放键开始收听");
+        syncTtsUi();
+      });
+    }
+    syncTtsUi();
+    return true;
+  }
+
+  function startAudioOrTts(note) {
+    if (!note) return;
+    if (noteAudioConfig(note.id)) {
+      if (apMode === "audio" && apNoteId === note.id) {
+        if (ap.audio.paused) ap.audio.play().catch(() => showApStatus("请再点一下绿色播放键开始收听"));
+        else ap.audio.pause();
+        syncTtsUi();
+      } else {
+        openPodcastPlayer(note, apTrackId, true);
+      }
+      return;
+    }
+    startTtsForNote(note);
   }
 
   function startTtsForNote(note) {
-    if (!("speechSynthesis" in window) || !note) return;
+    if (!note) return;
+    if (!("speechSynthesis" in window)) {
+      apMode = "tts";
+      ap.badge.textContent = "系统朗读";
+      ap.title.textContent = prettyTitle(note.title);
+      ap.voices.innerHTML = "";
+      ap.back15.hidden = true;
+      ap.fwd15.hidden = true;
+      ap.seek.disabled = true;
+      showApStatus("当前浏览器不支持语音朗读，推荐收听带 AI 播客的篇目或换用新版浏览器。");
+      ap.wrap?.classList.add("is-open");
+      ap.wrap?.setAttribute("aria-hidden", "false");
+      return;
+    }
+    if (ap.audio) {
+      try { ap.audio.pause(); } catch {}
+    }
     stopTts();
     const myToken = ++ttsToken;
-    const plainSections = (note.sections || [])
-      .map((s) => `${stripInline(s.title || "")}。${stripInline(s.content || "")}`)
-      .join(" ");
-    const fullText = `${prettyTitle(note.title)}。${plainSections}`;
-    const chunks = splitSpeechChunks(fullText);
+    const secs = note.sections || [];
+    const chunks = [];
+    secs.forEach((sec, secIdx) => {
+      const text = `${stripInline(sec.title || "")}。${stripInline(sec.content || "")}`.replace(/\s+/g, " ").trim();
+      const sents = text.match(/[^。！？；\n]+[。！？；]?/g) || [text];
+      let buf = "";
+      for (const s of sents) {
+        if ((buf + s).length > 110 && buf) {
+          chunks.push({ text: buf.trim(), secIdx });
+          buf = s;
+        } else {
+          buf += s;
+        }
+      }
+      if (buf.trim()) chunks.push({ text: buf.trim(), secIdx });
+    });
     if (!chunks.length) return;
 
     const voices = window.speechSynthesis.getVoices() || [];
     const zhVoice = voices.find((v) => /zh[-_]CN/i.test(v.lang)) || voices.find((v) => /^zh/i.test(v.lang));
+    apMode = "tts";
     state.ttsSpeaking = true;
+    ap.badge.textContent = "浏览器朗读";
+    ap.title.textContent = prettyTitle(note.title);
+    ap.voices.innerHTML = "";
+    ap.back15.hidden = true;
+    ap.fwd15.hidden = true;
+    ap.seek.disabled = true;
+    ap.wrap?.classList.add("is-open");
+    ap.wrap?.setAttribute("aria-hidden", "false");
+    showApStatus(zhVoice ? "正在使用系统语音兜底（AI 播客版音质更自然）" : "未检测到中文语音包，若无声音请改用带 AI 播客的篇目。");
     syncTtsUi();
 
     let idx = 0;
@@ -381,23 +829,122 @@
       if (myToken !== ttsToken) return;
       if (idx >= chunks.length) {
         state.ttsSpeaking = false;
+        clearReadingHighlight();
+        showApStatus("本篇朗读完成");
         syncTtsUi();
         return;
       }
-      const u = new SpeechSynthesisUtterance(chunks[idx++]);
+      const cur = chunks[idx++];
+      ap.current.textContent = `${idx} 段`;
+      ap.duration.textContent = `${chunks.length} 段`;
+      ap.seek.value = String(Math.round((idx / chunks.length) * 1000));
+      clearReadingHighlight();
+      const secEl = els.detail.querySelector(`.content-section[data-section-idx="${cur.secIdx}"]`);
+      if (secEl) secEl.classList.add("is-reading-now");
+
+      const u = new SpeechSynthesisUtterance(cur.text);
       if (zhVoice) u.voice = zhVoice;
       u.lang = zhVoice?.lang || "zh-CN";
-      u.rate = TTS_RATES[state.ttsRateIdx];
+      u.rate = AUDIO_RATES[apRateIdx];
       u.onend = speakNext;
       u.onerror = () => {
         if (myToken === ttsToken) {
           state.ttsSpeaking = false;
+          clearReadingHighlight();
+          showApStatus("系统朗读被浏览器中断，建议升级或改听 AI 播客音频。");
           syncTtsUi();
         }
       };
       window.speechSynthesis.speak(u);
     };
     speakNext();
+  }
+
+  // Wire audio player controls once
+  if (ap.audio) {
+    ap.audio.addEventListener("timeupdate", () => {
+      if (apMode !== "audio" || apSeeking) return;
+      const dur = ap.audio.duration || 0;
+      const cur = ap.audio.currentTime || 0;
+      ap.current.textContent = formatTime(cur);
+      ap.duration.textContent = formatTime(dur);
+      if (dur > 0) ap.seek.value = String(Math.round((cur / dur) * 1000));
+      const now = Date.now();
+      if (apNoteId && now - apLastSaveAt > 1200) {
+        apLastSaveAt = now;
+        try { localStorage.setItem(audioPosKey(apNoteId), String(cur.toFixed(1))); } catch {}
+      }
+    });
+    ap.audio.addEventListener("play", syncTtsUi);
+    ap.audio.addEventListener("pause", syncTtsUi);
+    ap.audio.addEventListener("ended", () => {
+      if (apNoteId) try { localStorage.removeItem(audioPosKey(apNoteId)); } catch {}
+      const sleepMode = SLEEP_MODES[apSleepIdx]?.id;
+      if (sleepMode === "end") {
+        apSleepIdx = 0;
+        syncAudioPrefsUi();
+        showApStatus("本节播完，已按定时暂停");
+        syncTtsUi();
+        return;
+      }
+      if (apAutoplay && apNoteId) {
+        const nextNote = getNextAudioNote(apNoteId);
+        if (nextNote) {
+          openArticle(nextNote.id);
+          window.setTimeout(() => openPodcastPlayer(nextNote, apTrackId, true), 60);
+          return;
+        }
+      }
+      showApStatus("本集收听完毕");
+      syncTtsUi();
+    });
+    ap.autoplay?.addEventListener("click", () => {
+      apAutoplay = !apAutoplay;
+      localStorage.setItem(AUDIO_AUTO_KEY, String(apAutoplay));
+      showApStatus(apAutoplay ? "已开启连播，本节完自动接下一节" : "已关闭连播");
+      syncAudioPrefsUi();
+    });
+    ap.sleep?.addEventListener("click", cycleSleepTimer);
+    syncAudioPrefsUi();
+    ap.audio.addEventListener("error", () => {
+      showApStatus("音频加载失败，请检查网络后重试");
+      syncTtsUi();
+    });
+    ap.seek?.addEventListener("input", () => {
+      apSeeking = true;
+      if (apMode === "audio" && ap.audio.duration) {
+        ap.current.textContent = formatTime((Number(ap.seek.value) / 1000) * ap.audio.duration);
+      }
+    });
+    ap.seek?.addEventListener("change", () => {
+      if (apMode === "audio" && ap.audio.duration) {
+        ap.audio.currentTime = (Number(ap.seek.value) / 1000) * ap.audio.duration;
+      }
+      apSeeking = false;
+    });
+    ap.play?.addEventListener("click", () => {
+      if (apMode === "audio") {
+        if (ap.audio.paused) ap.audio.play().catch(() => showApStatus("请再点一下绿色播放键"));
+        else ap.audio.pause();
+      } else if (apMode === "tts" && state.ttsSpeaking) {
+        stopTts();
+      } else {
+        startAudioOrTts(selectedNote());
+      }
+    });
+    ap.back15?.addEventListener("click", () => {
+      if (apMode === "audio") ap.audio.currentTime = Math.max(0, ap.audio.currentTime - 15);
+    });
+    ap.fwd15?.addEventListener("click", () => {
+      if (apMode === "audio") ap.audio.currentTime = Math.min(ap.audio.duration || 0, ap.audio.currentTime + 15);
+    });
+    ap.rate?.addEventListener("click", () => {
+      apRateIdx = (apRateIdx + 1) % AUDIO_RATES.length;
+      localStorage.setItem(AUDIO_RATE_KEY, String(AUDIO_RATES[apRateIdx]));
+      ap.audio.playbackRate = AUDIO_RATES[apRateIdx];
+      syncTtsUi();
+    });
+    ap.close?.addEventListener("click", closeAudioPlayer);
   }
 
   function escapeHtml(value) {
@@ -892,10 +1439,14 @@
       els.heroSpot.innerHTML = `<div class="spot-card spot-daily" role="button" tabindex="0" data-spot-id="${escapeHtml(dailyNote.id)}" aria-label="今日签：点击阅读全文">
         <div class="spot-meta">
           <span class="spot-meta-left"><span class="spot-tag">今日签</span><span>${escapeHtml(dailyNote.categoryLabel)} · ${escapeHtml(dailyNote.order || "")}</span></span>
-          <button class="spot-shuffle" type="button" id="heroShuffleBtn" aria-label="换一张今日签">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
-            <span>换一张</span>
-          </button>
+          <div class="spot-actions">
+            <button class="spot-shuffle" type="button" id="heroCopyQuote" title="复制金句" aria-label="复制今日签金句"><span>复制</span></button>
+            <button class="spot-shuffle" type="button" id="heroSaveCard" title="保存竖图" aria-label="保存今日签图片"><span>存图</span></button>
+            <button class="spot-shuffle" type="button" id="heroShuffleBtn" aria-label="换一张今日签">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+              <span>换一张</span>
+            </button>
+          </div>
         </div>
         <p class="spot-daily-quote">${escapeHtml(quote)}</p>
         <div class="spot-foot"><span class="spot-source">出处 · ${escapeHtml(prettyTitle(dailyNote.title))}</span><strong>去读全文 →</strong></div>
@@ -907,6 +1458,23 @@
           e.preventDefault();
           openArticle(dailyNote.id);
         }
+      });
+      els.heroSpot.querySelector("#heroCopyQuote")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const btn = e.currentTarget;
+        const text = `「${quote}」\n—— 出处：qifan 知识库 · ${prettyTitle(dailyNote.title)}`;
+        copyTextWithFallback(text).then(() => {
+          btn.classList.add("is-copied");
+          btn.querySelector("span").textContent = "已复制";
+          window.setTimeout(() => {
+            btn.classList.remove("is-copied");
+            if (btn.querySelector("span")) btn.querySelector("span").textContent = "复制";
+          }, 1500);
+        });
+      });
+      els.heroSpot.querySelector("#heroSaveCard")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        downloadDailyCardImage(dailyNote, quote);
       });
       els.heroSpot.querySelector("#heroShuffleBtn")?.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -1009,7 +1577,11 @@
 
   /* Reader left tree */
   function renderTree() {
-    const visible = visibleNotes();
+    const visible = visibleNotes().filter((note) => {
+      if (treeFilterMode === "audio") return Boolean(noteAudioConfig(note.id));
+      if (treeFilterMode === "fav") return state.favorites.has(note.id);
+      return true;
+    });
     const activeCategory = selectedNote()?.categoryLabel || state.openCategory;
     const groups = categories
       .filter((category) => category.label === activeCategory)
@@ -1019,10 +1591,22 @@
       }))
       .filter((group) => group.items.length);
 
+    document.querySelectorAll("[data-tree-filter]").forEach((btn) => {
+      btn.setAttribute("aria-selected", String(btn.dataset.treeFilter === treeFilterMode));
+    });
+
     if (!groups.length) {
-      els.tree.innerHTML = '<div class="empty">当前分类没有匹配的文章</div>';
+      const tip =
+        treeFilterMode === "audio"
+          ? "当前分类暂无 AI 播客音频"
+          : treeFilterMode === "fav"
+            ? "当前分类暂无收藏的文章"
+            : "当前分类没有匹配的文章";
+      els.tree.innerHTML = `<div class="empty">${tip}</div>`;
       return;
     }
+
+    const audioSvg = '<svg class="tree-audio-icon" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="含 AI 播客"><path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path></svg>';
 
     els.tree.innerHTML = groups
       .map(
@@ -1034,9 +1618,10 @@
               .map((note) => {
                 const active = note.id === state.selectedId ? " active" : "";
                 const visited = state.visited.has(note.id) ? " is-visited" : "";
+                const audioMark = noteAudioConfig(note.id) ? audioSvg : "";
                 return `<button class="tree-note${active}${visited}" type="button" data-id="${escapeHtml(note.id)}">
                   <span class="tree-note-order">${escapeHtml(note.order || "--")}</span>
-                  <span class="tree-note-title">${escapeHtml(prettyTitle(note.title))}</span>
+                  <span class="tree-note-title">${escapeHtml(prettyTitle(note.title))}${audioMark}</span>
                 </button>`;
               })
               .join("")}
@@ -1205,7 +1790,8 @@
     const stageDirectoryHtml = note.cardType === "zizhi_tongjian" ? renderStageDirectory(note) : "";
     const navHtml = renderArticleNav(note);
     const isFav = state.favorites.has(note.id);
-    const hasTts = "speechSynthesis" in window;
+    const hasMp3 = Boolean(noteAudioConfig(note.id));
+    const hasAudioAction = hasMp3 || "speechSynthesis" in window;
     const savedMemo = getMemo(note.id);
     const related = getRelatedReads(note);
     const relatedHtml = related.length
@@ -1269,11 +1855,10 @@
       <div class="reader-title-row">
         <h1 class="reader-title">${escapeHtml(prettyTitle(note.title))}</h1>
         <div class="reader-head-actions">
-          ${hasTts ? `<button class="tts-btn" type="button" aria-pressed="false" aria-label="朗读本篇">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
-            <span>朗读</span>
-          </button>
-          <button class="tts-rate-btn" type="button" hidden title="切换语速">1x</button>` : ""}
+          ${hasAudioAction ? `<button class="tts-btn" type="button" aria-pressed="false" aria-label="${hasMp3 ? "收听 AI 播客" : "朗读本篇"}">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${hasMp3 ? '<path d="M3 18v-6a9 9 0 0 1 18 0v6"></path><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>' : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>'}</svg>
+            <span>${hasMp3 ? "收听" : "朗读"}</span>
+          </button>` : ""}
           <button class="fav-btn" type="button" data-fav-id="${escapeHtml(note.id)}" aria-pressed="${isFav}" aria-label="收藏本篇">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"></path></svg>
             <span>${isFav ? "已收藏" : "收藏"}</span>
@@ -1296,14 +1881,9 @@
       ${navHtml}`;
 
     els.detail.querySelector(".tts-btn")?.addEventListener("click", () => {
-      if (state.ttsSpeaking) stopTts();
-      else startTtsForNote(note);
+      startAudioOrTts(note);
     });
-    els.detail.querySelector(".tts-rate-btn")?.addEventListener("click", () => {
-      state.ttsRateIdx = (state.ttsRateIdx + 1) % TTS_RATES.length;
-      if (state.ttsSpeaking) startTtsForNote(note);
-      else syncTtsUi();
-    });
+    syncTtsUi();
     const memoInput = els.detail.querySelector("#noteMemoInput");
     const memoStatus = els.detail.querySelector("#memoStatus");
     memoInput?.addEventListener("input", () => {
@@ -1394,7 +1974,7 @@
 
   function showHome(opts = {}) {
     const { pushHash = true } = opts;
-    stopTts();
+    closeAudioPlayer();
     document.body.classList.remove("reader-view");
     document.body.classList.add("home-view");
     els.reader.classList.remove("article-open");
@@ -1419,7 +1999,7 @@
     const { pushHash = true } = opts;
     const note = notes.find((item) => item.id === id);
     if (!note) return;
-    stopTts();
+    closeAudioPlayer();
     state.selectedId = id;
     state.openCategory = note.categoryLabel;
     state.visited.add(id);
@@ -1813,8 +2393,35 @@
       </div>
       ${catRows}
       <button class="drawer-cta" type="button" id="libLuckyBtn">随手读一篇未读内容 →</button>
+      <div class="backup-row">
+        <button class="backup-btn" type="button" id="backupExportBtn">导出记录</button>
+        <button class="backup-btn" type="button" id="backupImportBtn">导入记录</button>
+        <input id="backupFileInput" type="file" accept="application/json,.json" hidden>
+      </div>
+      <div class="backup-status" id="backupStatus" hidden></div>
+      <div class="shortcut-hint">电脑快捷键：← / → 切篇 · Space 播停 · F 专注 · S 收藏 · Ctrl K 搜索</div>
       ${memoListHtml}`;
     els.libraryBody.querySelector("#libLuckyBtn")?.addEventListener("click", openLuckyArticle);
+    const backupStatus = els.libraryBody.querySelector("#backupStatus");
+    const showBackup = (msg) => {
+      if (!backupStatus) return;
+      backupStatus.textContent = msg;
+      backupStatus.hidden = false;
+    };
+    els.libraryBody.querySelector("#backupExportBtn")?.addEventListener("click", () => {
+      const count = exportUserBackup();
+      showBackup(`已导出 ${count} 项本机记录`);
+    });
+    const fileInput = els.libraryBody.querySelector("#backupFileInput");
+    els.libraryBody.querySelector("#backupImportBtn")?.addEventListener("click", () => fileInput?.click());
+    fileInput?.addEventListener("change", () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      importUserBackup(file, (_ok, msg) => {
+        showBackup(msg);
+        window.setTimeout(() => renderLibraryTab("stats"), 900);
+      });
+    });
     els.libraryBody.querySelectorAll("[data-lib-note]").forEach((btn) =>
       btn.addEventListener("click", () => {
         closeLibraryDrawer();
@@ -1927,7 +2534,9 @@
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
       openSearch();
-    } else if (event.key === "Escape") {
+      return;
+    }
+    if (event.key === "Escape") {
       if (els.lightbox.classList.contains("open")) closeLightbox();
       else if (els.searchModal.classList.contains("open")) closeSearch();
       else if (els.themeModal?.classList.contains("open")) closeThemeModal();
@@ -1935,8 +2544,42 @@
       else if (els.reader.classList.contains("chapter-drawer-open")) closeChapterDrawer();
       else if (els.tocPanel.classList.contains("open")) closeMobileToc();
       else if (document.body.classList.contains("focus-mode")) applyFocusMode(false);
+      return;
+    }
+    // Single-key desktop reading shortcuts (disabled when typing or inside modals)
+    const tag = (event.target?.tagName || "").toLowerCase();
+    const typing = tag === "input" || tag === "textarea" || tag === "select" || event.target?.isContentEditable;
+    const modalOpen =
+      els.searchModal.classList.contains("open") ||
+      els.themeModal?.classList.contains("open") ||
+      els.libraryDrawer?.classList.contains("open") ||
+      els.lightbox.classList.contains("open");
+    if (typing || modalOpen || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!document.body.classList.contains("reader-view")) return;
+
+    const k = event.key.toLowerCase();
+    if (event.key === "ArrowLeft") {
+      const prev = getAdjacentNote(selectedNote(), -1);
+      if (prev) openArticle(prev.id);
+    } else if (event.key === "ArrowRight") {
+      const next = getAdjacentNote(selectedNote(), 1);
+      if (next) openArticle(next.id);
+    } else if (k === "f") {
+      applyFocusMode(!document.body.classList.contains("focus-mode"));
+    } else if (k === "s") {
+      toggleFavorite(state.selectedId);
+    } else if (event.code === "Space" && (apMode === "audio" || noteAudioConfig(state.selectedId))) {
+      event.preventDefault();
+      startAudioOrTts(selectedNote());
     }
   });
+
+  document.querySelectorAll("[data-tree-filter]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      treeFilterMode = btn.dataset.treeFilter || "all";
+      renderTree();
+    })
+  );
 
   function syncRouteFromUrl() {
     const hashId = parseHashNoteId();
@@ -1993,8 +2636,7 @@
     if (next) openArticle(next.id);
   });
   $("mbTts")?.addEventListener("click", () => {
-    if (state.ttsSpeaking) stopTts();
-    else startTtsForNote(selectedNote());
+    startAudioOrTts(selectedNote());
   });
   $("mbToc")?.addEventListener("click", () => {
     closeChapterDrawer();
