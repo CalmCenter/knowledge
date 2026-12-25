@@ -387,6 +387,825 @@ window.AUDIO_MAP = {
       }
     ]
   },
+  "zizhi-tongjian-001-001 《资治通鉴》为什么从这个年份开始？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-001-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-002-002 司马光为什么要修《资治通鉴》？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-002-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-003-003 全书开头为什么像打哑谜？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-003-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-004-004 谁更适合做家族继承人？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-004-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-005-005 得寸进尺为什么是一种策略？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-005-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-006-006 魏桓子为什么也屈服了？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-006-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-007-007 水攻为什么有开创性？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-007-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-008-008 晋阳城人心向背的真相是什么？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-008-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-009-009 晋阳之战是怎么大反转的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-009-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-010-010 战国到底从哪一年算起？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-010-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-011-011 司马光为什么不语怪力乱神？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-011-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-012-012 豫让真的是个忠臣吗？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-012-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-013-013 司马光为什么不近人情？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-013-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-014-014 豫让到底应该怎么死？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-014-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-015-015 治国靠大道理还是小道理？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-015-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-016-016 第一段“臣光曰”为什么重要？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-016-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-017-017 暴君在位怎么办？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-017-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-018-018 为什么礼器比土地重要？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-018-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-019-019 周威烈王的真实处境怎么样？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-019-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-020-020 廪丘之乱到底是谁平定的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-020-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-021-021 韩氏家族是怎么找回存在感的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-021-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-022-022 周天子为什么会下令伐齐？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-022-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-023-023 魏文侯有哪些过人之处？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-023-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-024-024 诚信是立国之本还是权谋手段？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-024-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-025-025 魏文侯为什么温情脉脉？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-025-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-026-026 封国该给弟弟还是儿子？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-026-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-027-027 中山国是华夏还是夷狄？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-027-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-028-028 赵家为什么愿意借道给魏家？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-028-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-029-029 为了君主应该牺牲骨肉吗？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-029-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-030-030 正统儒家怎么看乐羊？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-030-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-031-031 乐羊为什么会盈箧谤书？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-031-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-032-032 魏文侯该怎么奖励大功臣？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-032-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-033-033 人治就一定不对吗？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-033-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-034-034 为什么光脚的不怕穿鞋的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-034-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-035-035 选拔主管该怎么看人？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-035-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-036-036 信仰和管理有什么关系？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-036-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-037-037 司马光为什么不写西门豹？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-037-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-038-038 管理者怎么避免被手下人欺骗？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-038-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-039-039 法和刑到底有什么不同？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-039-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-040-040 捡一袋土豆能有多大罪？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-040-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-041-041 法律是管理工具还是契约？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-041-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-042-042 肉刑一定是重罚吗？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-042-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-043-043 放逐为什么是可怕的惩罚？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-043-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-044-044 野蛮的连坐为什么难废除？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-044-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-045-045 农业改革的目的是民生吗？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-045-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-046-046 吴起为什么会杀掉妻子？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-046-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-047-047 吴起为什么投奔魏国？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-047-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-048-048 李克为什么想起了司马穰苴？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-048-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-049-049 司马穰苴的军威是怎么立起来的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-049-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-050-050 吴起是怎样的主帅？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-050-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-051-051 资治通鉴第一年为什么重要？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-051-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-052-052 谥号是怎么越来越长的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-052-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-053-053 楚国国君为什么能越级称王？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-053-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-054-054 楚王怎么会被盗贼杀死？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-054-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-055-055 “盗杀”到底是谁出手？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-055-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-056-056 楚国军队为什么会阻止出逃的王子归国？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-056-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-057-057 山崩在古人眼中意味着什么？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-057-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-058-058 郑国为什么这么难？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-058-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-059-059 日食为什么要说成“日有食之”？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-059-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-060-060 司马光为什么简化聂政行刺？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-060-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-061-061 为什么宋国这么特殊？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-061-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-062-062 田氏篡齐是怎么走出第一步的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-062-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-063-063 秦国设陕县有什么好处？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-063-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-064-064 齐国人为什么爱戴田家？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-064-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-065-065 蜀国为什么面目模糊？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-065-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-066-066 法家吴起为什么会大谈“德”？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-066-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-067-067 德与险真的不相容吗？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-067-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-068-068 吴起为什么没当上丞相？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-068-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-069-069 吴起为什么会离开魏国？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-069-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-070-070 楚悼王为什么急于任用吴起？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-070-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-071-071 吴起为什么会犯众怒？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-071-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-072-072 谁对吴起的批评最致命？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-072-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-073-073 赵敬侯为什么让司马光尴尬？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-073-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-074-074 为什么不能重赏帮自己夺位的功臣？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-074-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-075-075 吴起的人生终局是怎样的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-075-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-076-076 诸侯混战是怎么回事？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-076-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-077-077 小国如何在夹缝中求生存": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-077-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-078-078 污点干部能不能用？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-078-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-079-079 唐朝的国号是怎么来的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-079-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-080-080 贫瘠的成皋为什么很抢手？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-080-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-081-081 为什么说周秦曾经是一家？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-081-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-082-082 为什么说五帝谱系有漫威风格？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-082-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-083-083 周与秦是怎么复合的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-083-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-084-084 燕鲁魏为什么会联手欺负齐国？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-084-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-085-085 鲁阳之战到底是怎么回事？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-085-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-086-086 司马光为什么总是出编年错误？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-086-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-087-087 为什么立储这么难？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-087-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-088-088 为什么说魏惠王赢得非常侥幸？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-088-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-089-089 魏武侯是怎么上位的？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-089-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-090-090 司马光为什么回避文学事件？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-090-yunxi.mp3"
+      }
+    ]
+  },
+  "zizhi-tongjian-091-091 爱与怕哪个更重要？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/zizhi-091-yunxi.mp3"
+      }
+    ]
+  },
   "dao-de-jing-001-第一章 如何打开“众妙之门”？": {
     "tracks": [
       {
