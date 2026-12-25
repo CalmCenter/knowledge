@@ -3,72 +3,196 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f6f4">
+  <meta name="theme-color" content="#f2f5f2">
   <title>qifan 知识库</title>
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body class="home-view">
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="site-nav">
       <button class="brand" id="brandHome" type="button" aria-label="返回知识库首页">
-        <span class="brand-mark" aria-hidden="true">▦</span>
-        <span>qifan 知识库</span>
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="24" height="24" rx="6" fill="currentColor"></rect>
+            <path d="M12 7.2c-1.5-1-3.3-1.2-5-.6a.6.6 0 0 0-.4.57v8.25c0 .41.4.7.79.56 1.55-.54 3.2-.36 4.61.52 1.41-.88 3.06-1.06 4.61-.52.39.14.79-.15.79-.56V7.17a.6.6 0 0 0-.4-.57c-1.7-.6-3.5-.4-5 .6Z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path d="M12 7.2v9.3" stroke="#fff" stroke-width="1.4" stroke-linecap="round"></path>
+          </svg>
+        </span>
+        <span class="brand-text">qifan <strong>知识库</strong></span>
       </button>
       <nav class="top-links" id="topCategories" aria-label="知识库分类">
-        <button class="nav-search" id="navSearch" type="button" aria-label="搜索">⌕</button>
+        <div class="nav-tools">
+          <button class="nav-tool-btn" id="navThemes" type="button" aria-label="按主题浏览" title="按主题浏览">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"></path><circle cx="7" cy="7" r="1.2" fill="currentColor"></circle></svg>
+            <span class="nav-tool-text">主题</span>
+          </button>
+          <button class="nav-tool-btn" id="navLibrary" type="button" aria-label="收藏与记录" title="收藏与记录">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"></path></svg>
+            <span class="nav-tool-text">收藏</span>
+          </button>
+          <button class="nav-search" id="navSearch" type="button" aria-label="搜索知识库">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <span class="nav-search-text">搜索</span>
+          </button>
+        </div>
       </nav>
     </div>
+    <div class="reading-progress" aria-hidden="true"><span id="readingProgress"></span></div>
   </header>
 
   <main class="home" id="homeView">
     <section class="hero">
       <div class="hero-copy">
-        <div class="eyebrow"><span></span><strong id="heroStats">正在整理知识...</strong></div>
-        <h1>把零散资料，<br><em>整理成可复用的知识</em></h1>
-        <p>阅读、沟通、社交与历史。把资料变成随时可查、能够行动、值得反复阅读的个人知识系统。</p>
+        <h1>把零散资料，<br><span>沉淀为可复用的知识</span></h1>
+        <p class="hero-subtitle" id="heroStats">阅读、沟通、社交与历史，随时可查、反复精读。</p>
         <div class="hero-actions">
-          <button class="primary-action" id="continueReading" type="button">继续上次阅读 <span>→</span></button>
+          <button class="primary-action" id="continueReading" type="button">
+            <span>继续上次阅读</span>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </button>
+          <button class="hero-text-link" id="heroSearchTrigger" type="button">搜索全部内容 →</button>
         </div>
       </div>
+      <div class="hero-spot" id="heroSpot"></div>
     </section>
 
     <section class="home-section">
-      <div class="section-heading category-heading"><div><h2>知识分类</h2></div><p>选择一个分类，继续上次停留的位置。</p></div>
+      <div class="section-heading">
+        <h2>知识分类</h2>
+        <p>选择任一领域，从上次停留处接着读。</p>
+      </div>
       <div class="category-grid" id="homeCategories"></div>
     </section>
   </main>
 
   <main class="reader-shell" id="readerView" aria-hidden="true">
-    <aside class="chapter-nav">
+    <aside class="chapter-nav" aria-label="文章列表">
       <div class="chapter-tools">
-        <button class="back-home" id="backHome" type="button">← 首页</button>
-        <label class="chapter-search"><span>⌕</span><input id="readerSearch" type="search" placeholder="搜索文章"></label>
+        <button class="back-home" id="backHome" type="button">← 返回首页</button>
+        <label class="chapter-search">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="readerSearch" type="search" placeholder="筛选当前分类">
+        </label>
       </div>
       <div class="chapter-tree" id="chapterTree"></div>
     </aside>
 
-    <article class="reader-panel">
-      <div class="mobile-reader-bar"><button id="mobileBack" type="button">← 文章</button></div>
-      <div class="document-window">
+    <article class="reader-panel" id="readerPanel">
+      <div class="mobile-reader-bar">
+        <button id="mobileBack" type="button">← 文章</button>
+        <div class="mobile-reader-actions">
+          <button id="mobileToneToggle" type="button" aria-label="切换纸色">纸色</button>
+          <button id="mobileFontToggle" type="button" aria-label="切换字号">字号</button>
+          <button id="mobileToc" type="button" aria-expanded="false" aria-controls="tocPanel">目录</button>
+        </div>
+      </div>
+      <div class="document-wrap">
         <div class="document" id="detail"></div>
       </div>
     </article>
+
+    <aside class="toc-panel" id="tocPanel" aria-label="本文目录与阅读设置">
+      <div class="toc-inner">
+        <div class="reader-controls" role="group" aria-label="阅读设置">
+          <button class="control-toggle" id="focusToggle" type="button" aria-pressed="false">专注</button>
+          <div class="font-segmented" role="radiogroup" aria-label="正文字号">
+            <button type="button" data-font-size="sm" aria-checked="false">小</button>
+            <button type="button" data-font-size="md" aria-checked="true">中</button>
+            <button type="button" data-font-size="lg" aria-checked="false">大</button>
+          </div>
+          <div class="paper-swatches" role="radiogroup" aria-label="纸面底色">
+            <button type="button" class="swatch swatch-white" data-paper-tone="white" title="纸白" aria-label="纸白" aria-checked="true"></button>
+            <button type="button" class="swatch swatch-warm" data-paper-tone="warm" title="暖纸" aria-label="暖纸" aria-checked="false"></button>
+            <button type="button" class="swatch swatch-sage" data-paper-tone="sage" title="护眼绿" aria-label="护眼绿" aria-checked="false"></button>
+            <button type="button" class="swatch swatch-dark" data-paper-tone="dark" title="夜间" aria-label="夜间" aria-checked="false"></button>
+          </div>
+        </div>
+        <div class="toc-title">本文目录</div>
+        <nav id="articleToc"></nav>
+      </div>
+    </aside>
+
+    <button class="focus-exit" id="focusExit" type="button" aria-label="退出专注阅读">
+      <span>退出专注</span>
+      <kbd>Esc</kbd>
+    </button>
+    <button class="back-to-top" id="backToTop" type="button" aria-label="回到顶部" title="回到顶部">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"></path></svg>
+    </button>
   </main>
 
   <div class="search-modal" id="searchModal" aria-hidden="true">
     <button class="search-backdrop" id="searchBackdrop" type="button" aria-label="关闭搜索"></button>
     <div class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="searchTitle">
       <div class="search-dialog-header">
-        <div><span>SEARCH</span><h2 id="searchTitle">搜索知识库</h2></div>
+        <h2 id="searchTitle">搜索知识库</h2>
         <button class="search-close" id="searchClose" type="button" aria-label="关闭搜索">×</button>
       </div>
-      <label class="home-search">
-        <span>⌕</span>
-        <input id="homeSearch" type="search" placeholder="搜索知识、人物、主题、标签或方法..." autocomplete="off">
-        <kbd>Enter</kbd>
+      <label class="modal-search-input">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+        <input id="homeSearch" type="search" placeholder="输入关键词：座次、敬酒、刻意练习、司马光..." autocomplete="off">
+        <kbd>Esc</kbd>
       </label>
-      <p class="search-hint">输入关键词后按 Enter，直接进入匹配内容。</p>
+      <div class="search-filters" id="searchFilters" role="tablist" aria-label="按分类筛选"></div>
+      <div class="search-results" id="searchResults" role="listbox" aria-label="搜索结果"></div>
+      <div class="search-footer">
+        <span id="searchCount">支持搜索标题、正文、主题、标签、人物与事件</span>
+        <span>↑↓ 选择 · Enter 打开</span>
+      </div>
     </div>
+  </div>
+
+  <!-- Theme index modal (cross-category 43 themes) -->
+  <div class="theme-modal" id="themeModal" aria-hidden="true">
+    <button class="search-backdrop" id="themeBackdrop" type="button" aria-label="关闭主题索引"></button>
+    <div class="theme-dialog" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
+      <div class="search-dialog-header">
+        <div>
+          <h2 id="themeTitle">主题与场景</h2>
+          <p class="dialog-subtitle" id="themeSubtitle">按核心主题或真实处境跨领域串联内容</p>
+        </div>
+        <button class="search-close" id="themeClose" type="button" aria-label="关闭主题与场景">×</button>
+      </div>
+      <div class="dialog-tabs" role="tablist" aria-label="浏览方式">
+        <button type="button" role="tab" data-theme-mode="themes" aria-selected="true">核心主题</button>
+        <button type="button" role="tab" data-theme-mode="scenarios" aria-selected="false">场景快查</button>
+      </div>
+      <div class="theme-layout">
+        <div class="theme-cloud-wrap">
+          <div class="theme-cloud" id="themeCloud" role="listbox" aria-label="核心主题"></div>
+        </div>
+        <div class="theme-list-body">
+          <div class="theme-list-head" id="themeListHead"></div>
+          <div id="themeArticles"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Library slide-over drawer (favorites / recent / progress) -->
+  <div class="library-drawer" id="libraryDrawer" aria-hidden="true">
+    <button class="search-backdrop" id="libraryBackdrop" type="button" aria-label="关闭收藏与记录"></button>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="libraryTitle">
+      <div class="drawer-header">
+        <h2 id="libraryTitle">收藏与记录</h2>
+        <button class="search-close" id="libraryClose" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="drawer-tabs" role="tablist" aria-label="记录分类">
+        <button type="button" role="tab" data-lib-tab="fav" aria-selected="true">收藏</button>
+        <button type="button" role="tab" data-lib-tab="recent" aria-selected="false">最近</button>
+        <button type="button" role="tab" data-lib-tab="stats" aria-selected="false">进度</button>
+      </div>
+      <div class="drawer-body" id="libraryBody"></div>
+    </aside>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-backdrop" id="lightboxClose" type="button" aria-label="关闭大图"></button>
+    <figure class="lightbox-frame">
+      <img id="lightboxImg" src="" alt="">
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+    <button class="lightbox-x" id="lightboxBtn" type="button" aria-label="关闭">×</button>
   </div>
 
   <script src="assets/js/data.js"></script>

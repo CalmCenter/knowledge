@@ -1,19 +1,31 @@
 :root {
-  --color-bg: #f3f6f4;
-  --color-panel: #fbfcfb;
-  --color-text: #3d4358;
-  --color-heading: #34394f;
-  --color-muted: #737b8f;
-  --color-subtle: #eef2ef;
-  --color-line: #d9e1dc;
-  --color-line-strong: #c8d3cc;
-  --color-brand: #2f9e44;
-  --color-brand-strong: #248238;
-  --color-brand-soft: #edf7ef;
-  --color-dark: #11121c;
-  --shadow-panel: 0 18px 50px rgba(46, 58, 50, 0.09);
-  --font-sans: "PingFang SC", "Microsoft YaHei", "HarmonyOS Sans", system-ui, sans-serif;
+  /* Palette: quiet cool-sage study with crisp white reading sheet and deep forest green accent */
+  --color-bg: #f1f4f2;
+  --color-paper: #ffffff;
+  --color-subtle: #f5f8f6;
+  --color-text: #2c3832;
+  --color-heading: #18231e;
+  --color-muted: #5a6961;
+  --color-line: #dce4de;
+  --color-line-strong: #c6d2c9;
+
+  --color-brand: #227441;
+  --color-brand-strong: #195931;
+  --color-brand-soft: #ecf5ef;
+  --color-brand-line: #bcd8c5;
+
+  --shadow-paper: 0 1px 2px rgba(24, 35, 30, 0.04), 0 10px 30px rgba(24, 35, 30, 0.045);
+  --shadow-card-hover: 0 12px 28px rgba(24, 48, 33, 0.08);
+  --shadow-dialog: 0 24px 64px rgba(18, 28, 22, 0.18);
+
+  /* Typography: crisp Microsoft YaHei / PingFang SC for comfortable Chinese reading */
+  --font-sans: "PingFang SC", "Microsoft YaHei", "HarmonyOS Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+
+  --text-heading: 1.22rem;
+  --text-body: var(--reader-font-size);
+  --text-sm: 0.8125rem;
+
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -21,11 +33,67 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-7: 48px;
-  --radius-card: 6px;
-  --content-max: 760px;
-  --page-max: 1360px;
-  --header-height: 60px;
-  --reader-font-size: 16px;
-  --reader-line-height: 1.8;
+
+  --radius-sm: 6px;
+  --radius-card: 10px;
+  --radius-paper: 12px;
+
+  --header-height: 58px;
+  --page-max: 1400px;
+  --reader-font-size: 16.5px;
+  --reader-line-height: 1.88;
+  --reader-paragraph-gap: 18px;
+}
+
+:root[data-font-size="sm"] {
+  --reader-font-size: 15.5px;
+  --reader-line-height: 1.84;
   --reader-paragraph-gap: 16px;
+}
+
+:root[data-font-size="lg"] {
+  --reader-font-size: 18px;
+  --reader-line-height: 1.92;
+  --reader-paragraph-gap: 20px;
+}
+
+/* Optional reader paper tones */
+:root[data-paper-tone="warm"] {
+  --color-bg: #f1ece2;
+  --color-paper: #fbf8f1;
+  --color-subtle: #f4efe4;
+  --color-line: #e2dacb;
+  --color-line-strong: #d3c9b7;
+  --color-text: #362f26;
+  --color-heading: #231d15;
+  --color-muted: #6c6255;
+}
+
+:root[data-paper-tone="sage"] {
+  --color-bg: #e7efe9;
+  --color-paper: #f2f7f3;
+  --color-subtle: #e9f1eb;
+  --color-line: #d2e0d6;
+  --color-line-strong: #becfc3;
+  --color-text: #28362e;
+  --color-heading: #17241c;
+  --color-muted: #55665c;
+}
+
+:root[data-paper-tone="dark"] {
+  --color-bg: #161b18;
+  --color-paper: #1f2622;
+  --color-subtle: #262f2a;
+  --color-line: #313d36;
+  --color-line-strong: #44534a;
+  --color-text: #d6e0d9;
+  --color-heading: #eef4f0;
+  --color-muted: #93a49a;
+  --color-brand: #48b371;
+  --color-brand-strong: #82d7a2;
+  --color-brand-soft: #213529;
+  --color-brand-line: #31543f;
+  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.28), 0 14px 36px rgba(0, 0, 0, 0.26);
+  --shadow-card-hover: 0 14px 32px rgba(0, 0, 0, 0.34);
+  --shadow-dialog: 0 28px 72px rgba(0, 0, 0, 0.5);
 }
