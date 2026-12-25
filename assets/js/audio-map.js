@@ -207,6 +207,141 @@ window.AUDIO_MAP = {
       }
     ]
   },
+  "dao-de-jing-001-第一章 如何打开“众妙之门”？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-001-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-002-第二章 语言如何制造对立，怎样用无为解困？": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-002-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-003-第三章 反内卷的减法系统": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-003-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-004-第四章 虚空与和光同尘的处世心法": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-004-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-005-第五章 不仁、风箱与守中": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-005-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-006-第六章 谷神、玄牝与用之不勤": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-006-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-007-第七章 不自生与长期赢家算法": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-007-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-008-第八章 上善若水还是上善治水": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-008-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-009-第八章 水的七善与不争而争": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-009-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-010-第九章 留有余地与功遂身退": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-010-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-011-第十章 顺道者的六道安检门": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-011-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-012-第十一章 有之以为利无之以为用": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-012-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-013-第十二章 为腹不为目": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-013-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-014-第十三章 宠辱若惊与贵身爱身": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-014-yunxi.mp3"
+      }
+    ]
+  },
+  "dao-de-jing-015-第十四章 夷希微与以道御今": {
+    "tracks": [
+      {
+        "id": "yunxi",
+        "label": "男声·云希",
+        "src": "assets/audio/daodejing-015-yunxi.mp3"
+      }
+    ]
+  },
   "social-001-第01节 饭局解密": {
     "tracks": [
       {
