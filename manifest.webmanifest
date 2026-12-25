@@ -1,0 +1,17 @@
+{
+  "name": "qifan 知识库",
+  "short_name": "qifan",
+  "description": "个人精读知识库：道德经、情绪沟通、读书知识、饭局社交攻略与资治通鉴解读",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f4f2",
+  "theme_color": "#f1f4f2",
+  "icons": [
+    {
+      "src": "assets/images/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

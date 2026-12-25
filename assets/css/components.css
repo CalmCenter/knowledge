@@ -95,8 +95,8 @@
   padding-left: 18px;
 }
 
-.top-links .nav-tool-btn,
-.top-links .nav-search {
+.nav-tools .nav-tool-btn,
+.nav-tools .nav-search {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -112,18 +112,18 @@
   transition: color 160ms ease, background-color 160ms ease;
 }
 
-.top-links .nav-tool-btn::after,
-.top-links .nav-search::after {
+.nav-tools .nav-tool-btn::after,
+.nav-tools .nav-search::after {
   display: none;
 }
 
-.top-links .nav-tool-btn:hover,
-.top-links .nav-search:hover {
+.nav-tools .nav-tool-btn:hover,
+.nav-tools .nav-search:hover {
   color: var(--color-brand-strong);
   background: color-mix(in srgb, var(--color-brand) 8%, transparent);
 }
 
-.top-links .nav-search {
+.nav-tools .nav-search {
   color: var(--color-text);
   font-weight: 600;
 }
@@ -2758,6 +2758,16 @@ body.search-open {
   color: var(--color-muted);
   font-size: 12.5px;
   line-height: 1.5;
+}
+
+.mobile-bottom-bar,
+.drawer-scrim,
+.fold-only-btn {
+  display: none;
+}
+
+button {
+  touch-action: manipulation;
 }
 
 /* Subtle entrance */

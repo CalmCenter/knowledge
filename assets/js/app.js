@@ -335,6 +335,12 @@
       rateBtn.hidden = !state.ttsSpeaking;
       rateBtn.textContent = `${TTS_RATES[state.ttsRateIdx]}x`;
     }
+    const mbTts = $("mbTts");
+    if (mbTts) {
+      mbTts.setAttribute("aria-pressed", String(state.ttsSpeaking));
+      const msp = mbTts.querySelector("span");
+      if (msp) msp.textContent = state.ttsSpeaking ? "停止" : "朗读";
+    }
   }
 
   function splitSpeechChunks(text) {
@@ -690,6 +696,45 @@
     });
   }
 
+  const PAPER_BG = { white: "#f1f4f2", warm: "#f1ece2", sage: "#e7efe9", dark: "#161b18" };
+  const SPLIT_KEY = "qifan-fold-split";
+
+  function ratioStorageKey(id) {
+    return `qifan-scroll-ratio:${id}`;
+  }
+
+  function applyFoldSplit(enabled) {
+    const on = Boolean(enabled);
+    document.body.classList.toggle("fold-split", on);
+    localStorage.setItem(SPLIT_KEY, String(on));
+    const btn = $("foldSplitToggle");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(on));
+      btn.textContent = on ? "居中" : "分栏";
+    }
+    if (on) closeChapterDrawer();
+  }
+
+  function openChapterDrawer() {
+    closeMobileToc();
+    els.reader.classList.add("chapter-drawer-open");
+    $("foldChaptersBtn")?.setAttribute("aria-expanded", "true");
+  }
+
+  function closeChapterDrawer() {
+    els.reader.classList.remove("chapter-drawer-open");
+    $("foldChaptersBtn")?.setAttribute("aria-expanded", "false");
+  }
+
+  function getAdjacentNote(note, dir) {
+    if (!note) return null;
+    const categoryNotes = notes.filter((item) => item.categoryLabel === note.categoryLabel);
+    const index = categoryNotes.findIndex((item) => item.id === note.id);
+    const byOrder = (order) => categoryNotes.find((item) => item.order === String(order).padStart(3, "0"));
+    if (dir < 0) return note.previousNote ? byOrder(note.previousNote) : index > 0 ? categoryNotes[index - 1] : null;
+    return note.nextNote ? byOrder(note.nextNote) : index >= 0 && index < categoryNotes.length - 1 ? categoryNotes[index + 1] : null;
+  }
+
   function applyPaperTone(tone) {
     const valid = PAPER_TONES.includes(tone) ? tone : "white";
     document.documentElement.setAttribute("data-paper-tone", valid);
@@ -701,6 +746,8 @@
     });
     const mobileTone = $("mobileToneToggle");
     if (mobileTone) mobileTone.textContent = PAPER_LABELS[valid] || "纸色";
+    const meta = $("themeColorMeta");
+    if (meta && PAPER_BG[valid]) meta.setAttribute("content", PAPER_BG[valid]);
   }
 
   function escapeRegExp(str) {
@@ -1005,6 +1052,7 @@
 
   function closeMobileToc() {
     els.tocPanel.classList.remove("open");
+    els.reader.classList.remove("toc-drawer-open");
     els.mobileToc.setAttribute("aria-expanded", "false");
   }
 
@@ -1884,6 +1932,7 @@
       else if (els.searchModal.classList.contains("open")) closeSearch();
       else if (els.themeModal?.classList.contains("open")) closeThemeModal();
       else if (els.libraryDrawer?.classList.contains("open")) closeLibraryDrawer();
+      else if (els.reader.classList.contains("chapter-drawer-open")) closeChapterDrawer();
       else if (els.tocPanel.classList.contains("open")) closeMobileToc();
       else if (document.body.classList.contains("focus-mode")) applyFocusMode(false);
     }
@@ -1905,19 +1954,74 @@
 
   $("mobileBack").addEventListener("click", () => {
     closeMobileToc();
-    els.reader.classList.remove("article-open");
+    closeChapterDrawer();
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      els.reader.classList.remove("article-open");
+    } else {
+      showHome();
+    }
+  });
+
+  $("foldChaptersBtn")?.addEventListener("click", () => {
+    if (els.reader.classList.contains("chapter-drawer-open")) closeChapterDrawer();
+    else openChapterDrawer();
+  });
+  $("chapterBackdrop")?.addEventListener("click", closeChapterDrawer);
+  $("tocBackdrop")?.addEventListener("click", closeMobileToc);
+  $("foldSplitToggle")?.addEventListener("click", () => {
+    applyFoldSplit(!document.body.classList.contains("fold-split"));
   });
 
   els.mobileToc.addEventListener("click", () => {
+    closeChapterDrawer();
     const open = els.tocPanel.classList.toggle("open");
+    els.reader.classList.toggle("toc-drawer-open", open);
     els.mobileToc.setAttribute("aria-expanded", String(open));
   });
+
+  // Single-screen thumb bottom bar actions
+  $("mbChapters")?.addEventListener("click", () => {
+    if (els.reader.classList.contains("chapter-drawer-open")) closeChapterDrawer();
+    else openChapterDrawer();
+  });
+  $("mbPrev")?.addEventListener("click", () => {
+    const prev = getAdjacentNote(selectedNote(), -1);
+    if (prev) openArticle(prev.id);
+  });
+  $("mbNext")?.addEventListener("click", () => {
+    const next = getAdjacentNote(selectedNote(), 1);
+    if (next) openArticle(next.id);
+  });
+  $("mbTts")?.addEventListener("click", () => {
+    if (state.ttsSpeaking) stopTts();
+    else startTtsForNote(selectedNote());
+  });
+  $("mbToc")?.addEventListener("click", () => {
+    closeChapterDrawer();
+    const open = els.tocPanel.classList.toggle("open");
+    els.reader.classList.toggle("toc-drawer-open", open);
+    els.mobileToc.setAttribute("aria-expanded", String(open));
+  });
+
+  // Close slide-over chapter drawer immediately after selecting a chapter
+  els.tree.addEventListener("click", (event) => {
+    if (event.target.closest(".tree-note")) {
+      closeChapterDrawer();
+    }
+  });
+
+  let lastViewportWidth = window.innerWidth;
+  let foldResizeTimer = null;
 
   window.addEventListener(
     "scroll",
     () => {
       if (document.body.classList.contains("reader-view")) {
+        const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
         localStorage.setItem(scrollStorageKey(state.selectedId), String(Math.round(window.scrollY)));
+        if (maxScroll > 0) {
+          localStorage.setItem(ratioStorageKey(state.selectedId), String((window.scrollY / maxScroll).toFixed(5)));
+        }
         updateTocActive();
         updateReadingProgress();
         els.backToTop?.classList.toggle("is-visible", window.scrollY > 420);
@@ -1928,10 +2032,32 @@
     { passive: true }
   );
 
+  // Seamless fold / unfold reading position continuity (Mate X6 outer <-> inner)
+  function restoreRatioOnFoldChange() {
+    if (!document.body.classList.contains("reader-view")) return;
+    const savedRatio = Number(localStorage.getItem(ratioStorageKey(state.selectedId)));
+    if (!Number.isFinite(savedRatio) || savedRatio <= 0) return;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    if (maxScroll > 0) {
+      window.scrollTo({ top: Math.round(savedRatio * maxScroll) });
+      updateTocActive();
+      updateReadingProgress();
+    }
+  }
+
+  window.addEventListener("resize", () => {
+    const w = window.innerWidth;
+    if (Math.abs(w - lastViewportWidth) < 40) return;
+    lastViewportWidth = w;
+    clearTimeout(foldResizeTimer);
+    foldResizeTimer = window.setTimeout(restoreRatioOnFoldChange, 140);
+  });
+
   /* Init */
   applyFontSize(localStorage.getItem(FONT_KEY) || "md");
   applyPaperTone(localStorage.getItem(PAPER_KEY) || "white");
   applyFocusMode(localStorage.getItem(FOCUS_KEY) === "true");
+  applyFoldSplit(localStorage.getItem(SPLIT_KEY) === "true");
   renderHome();
   const initialHashId = parseHashNoteId();
   if (initialHashId) {
