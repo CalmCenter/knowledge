@@ -1,26 +1,39 @@
 :root {
-  /* Palette: quiet cool-sage study with crisp white reading sheet and deep forest green accent */
-  --color-bg: #f1f4f2;
+  /* Palette: Being-inspired archival astronomical engineering — off-white paper, deep indigo & brushed gold */
+  --color-bg: #f4f4f7;
+  --color-bg-bright: #fafafc;
+  --color-bg-stone: #ececf1;
   --color-paper: #ffffff;
-  --color-subtle: #f5f8f6;
-  --color-text: #2c3832;
-  --color-heading: #18231e;
-  --color-muted: #5a6961;
-  --color-line: #dce4de;
-  --color-line-strong: #c6d2c9;
+  --color-subtle: #f8f8fb;
+  --color-text: #222430;
+  --color-heading: #12131a;
+  --color-ink-deep: #171822;
+  --color-muted: #5b5d6b;
+  --color-muted-soft: rgba(18, 19, 26, 0.56);
+  --color-muted-faint: rgba(18, 19, 26, 0.38);
+  --color-line: rgba(18, 19, 26, 0.09);
+  --color-line-strong: rgba(18, 19, 26, 0.16);
 
-  --color-brand: #227441;
-  --color-brand-strong: #195931;
-  --color-brand-soft: #ecf5ef;
-  --color-brand-line: #bcd8c5;
+  --color-brand: #3b2e6e;
+  --color-brand-mid: #5b4d8c;
+  --color-brand-strong: #2b2054;
+  --color-brand-soft: #f0eef7;
+  --color-brand-line: rgba(59, 46, 110, 0.22);
 
-  --shadow-paper: 0 1px 2px rgba(24, 35, 30, 0.04), 0 10px 30px rgba(24, 35, 30, 0.045);
-  --shadow-card-hover: 0 12px 28px rgba(24, 48, 33, 0.08);
-  --shadow-dialog: 0 24px 64px rgba(18, 28, 22, 0.18);
+  --color-gold: #c59e52;
+  --color-gold-bright: #dfbe74;
+  --color-gold-ink: #8e6b28;
+  --color-gold-soft: rgba(197, 158, 82, 0.12);
+  --color-gold-line: rgba(197, 158, 82, 0.38);
 
-  /* Typography: crisp Microsoft YaHei / PingFang SC for comfortable Chinese reading */
-  --font-sans: "PingFang SC", "Microsoft YaHei", "HarmonyOS Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --shadow-paper: 0 1px 2px rgba(18, 19, 26, 0.04), 0 14px 36px rgba(18, 19, 26, 0.055);
+  --shadow-card-hover: 0 16px 38px rgba(32, 26, 62, 0.1);
+  --shadow-dialog: 0 28px 72px rgba(14, 15, 24, 0.22);
+
+  /* Typography */
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-serif: "Georgia", "Times New Roman", "Songti SC", "SimSun", serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", "Source Code Pro", Consolas, ui-monospace, monospace;
 
   --text-heading: 1.22rem;
   --text-body: var(--reader-font-size);
@@ -35,10 +48,10 @@
   --space-7: 48px;
 
   --radius-sm: 6px;
-  --radius-card: 10px;
-  --radius-paper: 12px;
+  --radius-card: 12px;
+  --radius-paper: 14px;
 
-  --header-height: 58px;
+  --header-height: 68px;
   --page-max: 1400px;
   --reader-font-size: 16.5px;
   --reader-line-height: 1.88;
@@ -60,10 +73,12 @@
 /* Optional reader paper tones */
 :root[data-paper-tone="warm"] {
   --color-bg: #f1ece2;
+  --color-bg-bright: #f7f3eb;
+  --color-bg-stone: #e9e2d5;
   --color-paper: #fbf8f1;
   --color-subtle: #f4efe4;
-  --color-line: #e2dacb;
-  --color-line-strong: #d3c9b7;
+  --color-line: rgba(35, 29, 21, 0.1);
+  --color-line-strong: rgba(35, 29, 21, 0.18);
   --color-text: #362f26;
   --color-heading: #231d15;
   --color-muted: #6c6255;
@@ -71,29 +86,41 @@
 
 :root[data-paper-tone="sage"] {
   --color-bg: #e7efe9;
+  --color-bg-bright: #f0f5f1;
+  --color-bg-stone: #dfe9e2;
   --color-paper: #f2f7f3;
   --color-subtle: #e9f1eb;
-  --color-line: #d2e0d6;
-  --color-line-strong: #becfc3;
+  --color-line: rgba(23, 36, 28, 0.1);
+  --color-line-strong: rgba(23, 36, 28, 0.18);
   --color-text: #28362e;
   --color-heading: #17241c;
   --color-muted: #55665c;
 }
 
 :root[data-paper-tone="dark"] {
-  --color-bg: #161b18;
-  --color-paper: #1f2622;
-  --color-subtle: #262f2a;
-  --color-line: #313d36;
-  --color-line-strong: #44534a;
-  --color-text: #d6e0d9;
-  --color-heading: #eef4f0;
-  --color-muted: #93a49a;
-  --color-brand: #48b371;
-  --color-brand-strong: #82d7a2;
-  --color-brand-soft: #213529;
-  --color-brand-line: #31543f;
-  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.28), 0 14px 36px rgba(0, 0, 0, 0.26);
-  --shadow-card-hover: 0 14px 32px rgba(0, 0, 0, 0.34);
-  --shadow-dialog: 0 28px 72px rgba(0, 0, 0, 0.5);
+  --color-bg: #11121a;
+  --color-bg-bright: #141620;
+  --color-bg-stone: #0e0f16;
+  --color-paper: #191b27;
+  --color-subtle: #202332;
+  --color-line: rgba(226, 228, 240, 0.09);
+  --color-line-strong: rgba(226, 228, 240, 0.17);
+  --color-text: #d6d9e6;
+  --color-heading: #f0f1f7;
+  --color-muted: #9296ab;
+  --color-muted-soft: rgba(226, 228, 240, 0.72);
+  --color-muted-faint: rgba(226, 228, 240, 0.5);
+  --color-brand: #8b7cd9;
+  --color-brand-mid: #a498e6;
+  --color-brand-strong: #c2b9f2;
+  --color-brand-soft: #23213a;
+  --color-brand-line: rgba(139, 124, 217, 0.34);
+  --color-gold: #d8b268;
+  --color-gold-bright: #ecc984;
+  --color-gold-ink: #e2be78;
+  --color-gold-soft: rgba(216, 178, 104, 0.14);
+  --color-gold-line: rgba(216, 178, 104, 0.4);
+  --shadow-paper: 0 1px 2px rgba(0, 0, 0, 0.35), 0 14px 36px rgba(0, 0, 0, 0.32);
+  --shadow-card-hover: 0 16px 38px rgba(0, 0, 0, 0.42);
+  --shadow-dialog: 0 28px 72px rgba(0, 0, 0, 0.56);
 }

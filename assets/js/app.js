@@ -59,6 +59,14 @@
     "资治通鉴解读": "复盘历史事件、人物选择与权力结构，提炼处世规律。"
   };
 
+  const CATEGORY_SHORT = {
+    "道德经解读": "道德经",
+    "情绪沟通课程": "情绪沟通",
+    "读书知识": "读书知识",
+    "饭局社交攻略": "饭局社交",
+    "资治通鉴解读": "资治通鉴"
+  };
+
   const CATEGORY_STATUS = {
     "饭局社交攻略": "completed",
     "情绪沟通课程": "completed",
@@ -81,13 +89,16 @@
   };
 
   const FONT_SIZES = ["sm", "md", "lg"];
+  const FONT_FAMILIES = ["sans", "serif"];
   const PAPER_TONES = ["white", "warm", "sage", "dark"];
   const PAPER_LABELS = { white: "纸白", warm: "暖纸", sage: "护眼绿", dark: "夜间" };
   const FONT_KEY = "qifan-font-size";
+  const FONT_FAMILY_KEY = "qifan-font-family";
   const PAPER_KEY = "qifan-paper-tone";
   const FOCUS_KEY = "qifan-focus-mode";
   const VISITED_KEY = "qifan-visited-notes";
   const FAVORITES_KEY = "qifan-favorites";
+  const EXCERPTS_KEY = "qifan-excerpts";
   const HISTORY_KEY = "qifan-reading-history";
   const DAYS_KEY = "qifan-reading-days";
   const MEMO_PREFIX = "qifan-note-memo:";
@@ -200,7 +211,14 @@
     themeMode: "themes",
     activeScenario: SCENARIOS[0].id,
     dailyOffset: 0,
+    dailyOffsets: [0, 0, 0],
+    dailyPool: "all",
+    pendingHighlight: "",
+    activeHighlight: "",
     activeLibTab: "fav",
+    lastHomeActIdx: 0,
+    lastHomeScrollY: 0,
+    currentReadTime: 1,
     ttsSpeaking: false,
     ttsRateIdx: 0
   };
@@ -218,6 +236,47 @@
     } catch {
       return "";
     }
+  }
+
+  function loadExcerpts() {
+    return loadJsonArray(EXCERPTS_KEY).filter((item) => item && item.text && item.noteId);
+  }
+
+  function saveExcerpt(noteId, text) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    const note = notes.find((n) => n.id === noteId);
+    if (!clean || !note) return false;
+    const list = loadExcerpts();
+    if (list.some((x) => x.noteId === noteId && x.text === clean)) return false;
+    list.unshift({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      noteId,
+      categoryLabel: note.categoryLabel,
+      title: note.title,
+      order: note.order || "",
+      text: clean.slice(0, 320),
+      createdAt: new Date().toISOString()
+    });
+    saveJson(EXCERPTS_KEY, list.slice(0, 200));
+    return true;
+  }
+
+  function deleteExcerpt(excerptId) {
+    const next = loadExcerpts().filter((x) => x.id !== excerptId);
+    saveJson(EXCERPTS_KEY, next);
+  }
+
+  function getDailyNoteByPool(poolNotes, offset = 0, salt = 0) {
+    const d = new Date();
+    const seed = d.getFullYear() * 372 + (d.getMonth() + 1) * 31 + d.getDate() + salt * 13;
+    const insightful = poolNotes.filter((n) =>
+      (n.sections || []).some((s) => /一句话看懂|核心结论|现实启发|可迁移规律|行动建议/.test(s.title || ""))
+    );
+    const pool = insightful.length >= 6 ? insightful : poolNotes.filter((n) => String(n.summary || "").length >= 20);
+    const finalPool = pool.length ? pool : poolNotes;
+    if (!finalPool.length) return notes[0];
+    const idx = ((seed + offset * 7) % finalPool.length + finalPool.length) % finalPool.length;
+    return finalPool[idx];
   }
 
   function listAllMemos() {
@@ -442,10 +501,10 @@
   function downloadDailyCardImage(dailyNote, quote) {
     const tone = document.documentElement.getAttribute("data-paper-tone") || "white";
     const palettes = {
-      white: { bg: "#f1f4f2", card: "#ffffff", line: "#d8e3db", brand: "#227441", head: "#18231e", muted: "#5c6d64", soft: "#ecf5ef" },
-      warm: { bg: "#f1ece2", card: "#fbf8f1", line: "#e0d6c4", brand: "#227441", head: "#231d15", muted: "#6c6255", soft: "#eee7da" },
-      sage: { bg: "#e7efe9", card: "#f2f7f3", line: "#cadbcf", brand: "#227441", head: "#17241c", muted: "#55665c", soft: "#e2ede5" },
-      dark: { bg: "#161b18", card: "#1f2622", line: "#334239", brand: "#55c07d", head: "#eef4f0", muted: "#93a49a", soft: "#23372b" }
+      white: { bg: "#f4f4f7", card: "#ffffff", line: "#d9dae3", brand: "#3b2e6e", head: "#12131a", muted: "#5b5d6b", soft: "#f0eef7" },
+      warm: { bg: "#f1ece2", card: "#fbf8f1", line: "#e0d6c4", brand: "#3b2e6e", head: "#231d15", muted: "#6c6255", soft: "#eee7da" },
+      sage: { bg: "#e7efe9", card: "#f2f7f3", line: "#cadbcf", brand: "#3b2e6e", head: "#17241c", muted: "#55665c", soft: "#e2ede5" },
+      dark: { bg: "#11121a", card: "#191b27", line: "#2f3347", brand: "#8b7cd9", head: "#f0f1f7", muted: "#9296ab", soft: "#23213a" }
     };
     const p = palettes[tone] || palettes.white;
     const W = 720;
@@ -578,6 +637,7 @@
         state.visited = loadVisited();
         state.favorites = new Set(loadJsonArray(FAVORITES_KEY));
         applyFontSize(localStorage.getItem(FONT_KEY) || "md");
+        applyFontFamily(localStorage.getItem(FONT_FAMILY_KEY) || "sans");
         applyPaperTone(localStorage.getItem(PAPER_KEY) || "white");
         applyFoldSplit(localStorage.getItem(SPLIT_KEY) === "true");
         renderHome();
@@ -1227,11 +1287,18 @@
         html += `<li>${formatInline(ordered[1], true)}</li>`;
         continue;
       }
-      const source = line.match(/^【(史料记载|司马光判断|熊逸解读|评论补充|整理者补充)】\s*(.*)$/);
+      const source = line.match(/^【(史料记载|经文原文|司马光判断|熊逸解读|评论补充|整理者补充)】\s*(.*)$/);
       if (source) {
         closeList();
         flushTable();
-        html += `<p class="source-layer"><span>${escapeHtml(source[1])}</span>${formatInline(source[2])}</p>`;
+        const label = source[1];
+        const sourceType =
+          label === "史料记载" || label === "经文原文"
+            ? "classic"
+            : label === "司马光判断" || label === "熊逸解读"
+              ? "insight"
+              : "note";
+        html += `<p class="source-layer" data-source-type="${sourceType}"><span>${escapeHtml(label)}</span>${formatInline(source[2])}</p>`;
         continue;
       }
       closeList();
@@ -1244,7 +1311,7 @@
     return { html, subHeadings };
   }
 
-  /* Font size & focus preferences */
+  /* Font size, font family & focus preferences */
   function applyFontSize(size) {
     const valid = FONT_SIZES.includes(size) ? size : "md";
     document.documentElement.setAttribute("data-font-size", valid);
@@ -1256,7 +1323,18 @@
     });
   }
 
-  const PAPER_BG = { white: "#f1f4f2", warm: "#f1ece2", sage: "#e7efe9", dark: "#161b18" };
+  function applyFontFamily(family) {
+    const valid = FONT_FAMILIES.includes(family) ? family : "sans";
+    document.documentElement.setAttribute("data-font-family", valid);
+    localStorage.setItem(FONT_FAMILY_KEY, valid);
+    document.querySelectorAll("[data-font-family]").forEach((btn) => {
+      if (btn.tagName === "BUTTON") {
+        btn.setAttribute("aria-checked", String(btn.dataset.fontFamily === valid));
+      }
+    });
+  }
+
+  const PAPER_BG = { white: "#f4f4f7", warm: "#f1ece2", sage: "#e7efe9", dark: "#11121a" };
   const SPLIT_KEY = "qifan-fold-split";
 
   function ratioStorageKey(id) {
@@ -1398,6 +1476,11 @@
     if (els.libraryDrawer.classList.contains("open")) {
       renderLibraryTab(state.activeLibTab);
     }
+    if (document.body.classList.contains("reader-view") && els.tree) {
+      const prevTop = els.tree.scrollTop;
+      renderTree();
+      els.tree.scrollTop = prevTop;
+    }
   }
 
   function openLuckyArticle() {
@@ -1427,10 +1510,148 @@
     });
   }
 
+  function renderActDailySlot() {
+    const front = $("actDailyFront0");
+    const back = $("actDailyBack0");
+    if (!front || !back) return;
+
+    const poolMode = state.dailyPool || "all";
+    const poolNotes =
+      poolMode === "classic"
+        ? notes.filter((n) => n.categoryLabel === "道德经解读" || n.categoryLabel === "资治通鉴解读" || n.categoryLabel === "读书知识")
+        : poolMode === "practice"
+          ? notes.filter((n) => n.categoryLabel === "饭局社交攻略" || n.categoryLabel === "情绪沟通课程")
+          : notes;
+
+    const targetNote = getDailyNoteByPool(poolNotes, state.dailyOffsets[0] || 0, poolMode === "classic" ? 1 : poolMode === "practice" ? 2 : 0);
+    if (!targetNote) return;
+
+    const quote = extractQuote(targetNote);
+    const sourceLine = `${targetNote.categoryLabel} · ${prettyTitle(targetNote.title)}`;
+    const orderTag = targetNote.order || "DAILY";
+    const modeBtns = [
+      { id: "all", label: "全部" },
+      { id: "classic", label: "经典" },
+      { id: "practice", label: "处世" }
+    ]
+      .map(
+        (m) =>
+          `<button class="solo-scope-btn${m.id === poolMode ? " active" : ""}" type="button" data-daily-pool="${m.id}" aria-pressed="${m.id === poolMode}">${m.label}</button>`
+      )
+      .join("");
+
+    front.innerHTML = `
+      <span class="channel-sheen" aria-hidden="true"></span>
+      <div class="channel-top daily-solo-top">
+        <div class="daily-solo-badge-group">
+          <span class="solo-star-icon" aria-hidden="true">✦</span>
+          <span class="solo-badge-label">今日签</span>
+          <div class="solo-scope-pills" role="group" aria-label="今日签筛选">${modeBtns}</div>
+        </div>
+        <button class="flip-hint-btn solo-flip-btn" type="button" aria-label="翻转查看操作">翻转 ↻</button>
+      </div>
+      <div class="daily-solo-body">
+        <blockquote class="daily-solo-quote">${escapeHtml(quote)}</blockquote>
+        <div class="daily-solo-source">出处 · ${escapeHtml(sourceLine)}</div>
+      </div>
+      <div class="daily-solo-foot">
+        <button class="solo-action-btn is-primary" type="button" data-daily-open="0">阅读完整篇目 →</button>
+        <button class="solo-action-btn" type="button" data-daily-next="0">换一张 ↻</button>
+      </div>`;
+
+    back.innerHTML = `
+      <span class="channel-sheen" aria-hidden="true"></span>
+      <div class="channel-top daily-solo-top">
+        <div class="daily-solo-badge-group">
+          <span class="solo-star-icon" aria-hidden="true">✦</span>
+          <span class="solo-badge-label">摘录与导出</span>
+        </div>
+        <button class="flip-hint-btn solo-flip-btn" type="button" aria-label="返回正面">← 返回正面</button>
+      </div>
+      <div class="daily-solo-body daily-solo-back-body">
+        <p class="daily-solo-back-source">出处：${escapeHtml(sourceLine)}</p>
+        <div class="kit-endpoint">
+          <span class="endpoint-dot" aria-hidden="true"></span>
+          <span class="endpoint-verb">CARD</span>
+          <span class="endpoint-uri">${escapeHtml(orderTag)}</span>
+        </div>
+      </div>
+      <div class="email-list daily-solo-back-list">
+        <button class="email-copy" type="button" data-daily-copy="0">
+          <span class="email-address">复制金句文本</span>
+          <span class="email-cta">复制 →</span>
+        </button>
+        <button class="email-copy" type="button" data-daily-save="0">
+          <span class="email-address">导出竖版分享图</span>
+          <span class="email-cta">保存 PNG ↓</span>
+        </button>
+        <button class="email-copy" type="button" data-daily-next="0">
+          <span class="email-address">切换下一张今日签</span>
+          <span class="email-cta">换一张 ↻</span>
+        </button>
+      </div>`;
+
+    front.querySelectorAll("[data-daily-pool]").forEach((btn) =>
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.dailyPool = btn.dataset.dailyPool || "all";
+        state.dailyOffsets[0] = 0;
+        renderActDailySlot();
+      })
+    );
+    front.querySelector('[data-daily-open="0"]')?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openArticle(targetNote.id);
+    });
+    const doShuffle = (e) => {
+      e?.stopPropagation();
+      state.dailyOffsets[0] = (state.dailyOffsets[0] || 0) + 1;
+      renderActDailySlot();
+    };
+    front.querySelector('[data-daily-next="0"]')?.addEventListener("click", doShuffle);
+    back.querySelector('[data-daily-next="0"]')?.addEventListener("click", doShuffle);
+    back.querySelector('[data-daily-copy="0"]')?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const btn = e.currentTarget;
+      const cta = btn.querySelector(".email-cta");
+      const text = `「${quote}」\n—— 出处：qifan 知识库 · ${prettyTitle(targetNote.title)}`;
+      copyTextWithFallback(text).then(() => {
+        btn.classList.add("is-copied");
+        if (cta) cta.textContent = "已复制 ✓";
+        window.setTimeout(() => {
+          btn.classList.remove("is-copied");
+          if (cta) cta.textContent = "复制 →";
+        }, 1500);
+      });
+    });
+    back.querySelector('[data-daily-save="0"]')?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      downloadDailyCardImage(targetNote, quote);
+    });
+
+    const exBtn = $("actLinkExcerpts");
+    if (exBtn) {
+      const n = loadExcerpts().length;
+      exBtn.textContent = n > 0 ? `摘录本 (${n})` : "摘录本";
+    }
+  }
+
+  function renderActTripleDaily() {
+    renderActDailySlot();
+  }
+
   /* Home */
   function renderHome() {
     const themeCount = new Set(notes.flatMap((note) => note.themes || [])).size;
-    els.stats.textContent = `收录 ${notes.length} 篇精读内容，覆盖 ${categories.length} 个领域、${themeCount} 个核心主题，随时可查、反复温习。`;
+    const totalAudioCount = notes.filter((n) => noteAudioConfig(n.id)).length;
+    const pillMeta = $("heroPillMeta");
+    if (pillMeta) pillMeta.textContent = `${notes.length} 篇精读 · ${themeCount} 主题 · ${totalAudioCount} 集播客`;
+    const lastNote = selectedNote();
+    if (els.stats) {
+      els.stats.textContent = lastNote
+        ? `上次读到：${lastNote.categoryLabel} · ${prettyTitle(lastNote.seriesEntryTitle || lastNote.title)}`
+        : `覆盖 ${categories.length} 个领域，支持检索、批注与音频聆听。`;
+    }
 
     const existing = els.topCategories.querySelectorAll("[data-home-category]");
     existing.forEach((el) => el.remove());
@@ -1497,6 +1718,17 @@
     }
     renderHeroDaily();
 
+    renderActTripleDaily();
+
+    const atlasBadge = $("actAtlasBadge");
+    if (atlasBadge) atlasBadge.textContent = `${themeCount} 主题 · ${SCENARIOS.length} 场景`;
+    const archivePills = $("actArchivePills");
+    if (archivePills) {
+      const totalRead = notes.filter((n) => state.visited.has(n.id)).length;
+      const totalAudio = notes.filter((n) => noteAudioConfig(n.id)).length;
+      archivePills.innerHTML = `<span class="mini-pill">已读 ${totalRead}/${notes.length}</span><span class="mini-pill">收藏 ${state.favorites.size}</span><span class="mini-pill">连续 ${calcStreak()} 天</span><span class="mini-pill">${totalAudio} 集播客</span>`;
+    }
+
     const counts = new Map();
     const visitedCounts = new Map();
     const audioCounts = new Map();
@@ -1515,6 +1747,45 @@
     const otherCats = categories.filter((c) => c.label !== activeCat?.label);
     const orderedCats = activeCat ? [activeCat, ...otherCats] : categories;
 
+    // Populate Celestial 5-track Astrolabe if mounted
+    if (window.QIFAN_CELESTIAL) {
+      window.QIFAN_CELESTIAL.configure({
+        onOpenArticle: (id) => openArticle(id),
+        onOpenCategory: (cat) => openCategory(cat)
+      });
+      const tracks = categories.map((category) => {
+        const catNotes = notes
+          .filter((n) => n.categoryLabel === category.label)
+          .slice()
+          .sort((a, b) => Number(a.order || 0) - Number(b.order || 0));
+        const total = counts.get(category.label) || 0;
+        const done = visitedCounts.get(category.label) || 0;
+        const audioNum = audioCounts.get(category.label) || 0;
+        const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+        const last = categoryLastNote(category.label);
+        const lastIdx = last ? Math.max(0, catNotes.findIndex((n) => n.id === last.id)) : 0;
+        const startIdx = Math.max(0, Math.min(lastIdx, Math.max(0, catNotes.length - 4)));
+        const picks = catNotes.slice(startIdx, startIdx + 4).map((p) => ({
+          id: p.id,
+          order: p.order || "",
+          title: prettyTitle(p.seriesEntryTitle || p.title),
+          isLast: Boolean(last && p.id === last.id)
+        }));
+        return {
+          label: category.label,
+          shortLabel: CATEGORY_SHORT[category.label] || category.label,
+          desc: CATEGORY_COPY[category.label] || category.description || "",
+          completed: CATEGORY_STATUS[category.label] === "completed",
+          total,
+          audioCount: audioNum,
+          pct,
+          picks
+        };
+      });
+      window.QIFAN_CELESTIAL.setTracks(tracks, activeCatLabel);
+    }
+
+    if (els.homeCategories) {
     els.homeCategories.innerHTML = orderedCats
       .map((category, index) => {
         const catNotes = notes
@@ -1607,6 +1878,7 @@
         openArticle(el.dataset.pickId);
       })
     );
+    }
     els.topCategories.querySelectorAll("[data-home-category]").forEach((button) =>
       button.addEventListener("click", () => openCategory(button.dataset.homeCategory))
     );
@@ -1655,14 +1927,16 @@
               .map((note) => {
                 const active = note.id === state.selectedId ? " active" : "";
                 const visited = state.visited.has(note.id) ? " is-visited" : "";
+                const favMark = state.favorites.has(note.id) ? '<b class="tree-fav-star" aria-label="已收藏">★</b>' : "";
+                const statusDot = `<i class="tree-status-dot" aria-hidden="true"></i>`;
                 const audioMark = noteAudioConfig(note.id) ? audioSvg : "";
                 const titleText = String(note.title || "");
     const sidebarTitle = note.order
       ? titleText.replace(new RegExp(`^${String(note.order).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+`), "")
       : titleText;
     return `<button class="tree-note${active}${visited}" type="button" data-id="${escapeHtml(note.id)}">
-                  <span class="tree-note-order">${escapeHtml(note.order || "--")}</span>
-                  <span class="tree-note-title">${escapeHtml(prettyTitle(sidebarTitle))}${audioMark}</span>
+                  <span class="tree-note-order">${statusDot}${escapeHtml(note.order || "--")}</span>
+                  <span class="tree-note-title">${escapeHtml(prettyTitle(sidebarTitle))}${favMark}${audioMark}</span>
                 </button>`;
               })
               .join("")}
@@ -1683,13 +1957,23 @@
   }
 
   function updateReadingProgress() {
+    const tocMeta = $("tocReadMeta");
+    const readerLeft = $("readerTimeLeft");
     if (!document.body.classList.contains("reader-view")) {
       els.progress.style.transform = "scaleX(0)";
+      if (tocMeta) tocMeta.textContent = "";
+      if (readerLeft) readerLeft.textContent = "";
       return;
     }
     const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 1;
     els.progress.style.transform = `scaleX(${ratio})`;
+    const pct = Math.round(ratio * 100);
+    const totalMins = Math.max(1, Number(state.currentReadTime) || 1);
+    const leftMins = ratio >= 0.96 ? 0 : Math.max(1, Math.ceil(totalMins * (1 - ratio)));
+    const label = leftMins === 0 ? "已读完 · 100%" : `剩约 ${leftMins} 分钟 · ${pct}%`;
+    if (tocMeta) tocMeta.textContent = label;
+    if (readerLeft) readerLeft.textContent = leftMins === 0 ? "已读完" : `剩约 ${leftMins} 分钟`;
   }
 
   function updateTocActive() {
@@ -1701,12 +1985,20 @@
       if (el.getBoundingClientRect().top <= threshold) activeId = el.id;
       else break;
     }
+    let activeLink = null;
     els.toc.querySelectorAll(".toc-link").forEach((link) => {
       const active = link.dataset.target === activeId;
       link.classList.toggle("active", active);
-      if (active) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
+      if (active) {
+        link.setAttribute("aria-current", "location");
+        activeLink = link;
+      } else {
+        link.removeAttribute("aria-current");
+      }
     });
+    if (activeLink && els.tocPanel && els.tocPanel.scrollHeight > els.tocPanel.clientHeight) {
+      activeLink.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
   }
 
   function scrollToTarget(id) {
@@ -1827,18 +2119,67 @@
     </nav>`;
   }
 
+  function applyExcerptEchoes(noteId) {
+    if (!noteId || !els.detail) return;
+    els.detail.querySelectorAll("span.excerpt-echo").forEach((sp) => {
+      sp.replaceWith(document.createTextNode(sp.textContent || ""));
+    });
+    els.detail.normalize();
+    const excerpts = loadExcerpts().filter((x) => x.noteId === noteId && x.text && x.text.trim().length >= 4);
+    if (!excerpts.length) return;
+    for (const ex of excerpts) {
+      const targetRaw = String(ex.text).trim();
+      const probes = targetRaw.length > 44 ? [targetRaw, targetRaw.slice(0, 44)] : [targetRaw];
+      let matched = false;
+      for (const probe of probes) {
+        if (matched) break;
+        const walker = document.createTreeWalker(els.detail, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            if (parent.closest("button, code, h1, h3, h4, mark, textarea, .excerpt-echo, .section-actions, .reader-meta, .reader-taxonomy, .related-reads, .article-nav")) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        let tn;
+        while ((tn = walker.nextNode())) {
+          const idx = tn.nodeValue.indexOf(probe);
+          if (idx >= 0) {
+            const range = document.createRange();
+            range.setStart(tn, idx);
+            range.setEnd(tn, idx + probe.length);
+            const span = document.createElement("span");
+            span.className = "excerpt-echo";
+            span.dataset.excerptId = ex.id;
+            span.title = "已收进摘录（点击打开摘录本）";
+            try {
+              range.surroundContents(span);
+              span.addEventListener("click", () => openLibraryDrawer("excerpts"));
+              matched = true;
+              break;
+            } catch {}
+          }
+        }
+      }
+    }
+  }
+
   function renderDetail() {
     const note = selectedNote();
     if (!note) return;
     const sections = note.sections || [];
     const words = sections.reduce((sum, section) => sum + String(section.content || "").length, 0);
     const readTime = Math.max(1, Math.ceil(words / 420));
+    state.currentReadTime = readTime;
 
     const themeHtml = (note.themes || [])
       .map((item) => `<button class="theme-chip" type="button" data-open-theme="${escapeHtml(item)}">${escapeHtml(item)}</button>`)
       .join("");
     const tagHtml = (note.tags || [])
-      .map((item) => `<span class="tag-plain">${escapeHtml(item)}</span>`)
+      .map((item) => `<button class="tag-chip" type="button" data-search-tag="${escapeHtml(item)}">#${escapeHtml(item)}</button>`)
       .join("");
     const taxonomyHtml =
       themeHtml || tagHtml
@@ -1899,13 +2240,32 @@
         if (hasLeadSummary && index === 0) return "";
         const cleanTitle = stripInline(String(section.title || "").replace(/^\d+\.\s*/, ""));
         const id = slug(cleanTitle, index);
+        const isMetaFold = /(?:观点与来源边界|阅读说明|来源说明)/.test(cleanTitle);
+        if (isMetaFold) {
+          const rendered = renderMarkdown(section.content, note, index);
+          return `<details class="sec-meta-fold" data-section-idx="${index}">
+            <summary id="${id}">
+              <span class="fold-chip">说明</span>
+              <strong class="fold-title">${escapeHtml(cleanTitle)}</strong>
+              <em class="fold-meta">展开查看</em>
+            </summary>
+            <div class="sec-meta-fold-body">${rendered.html}</div>
+          </details>`;
+        }
+
         tocEntries.push({ id, title: cleanTitle, sub: false });
         const copyBtn = `<button class="section-copy-btn" type="button" data-copy-section="${index}" aria-label="复制本节内容">复制</button>`;
+        const secKind = /(?:容易误读|常见误区|误读|避坑)/.test(cleanTitle)
+          ? "caution"
+          : /(?:可迁移判断|怎样用在现实|现实启发|行动建议)/.test(cleanTitle)
+            ? "action"
+            : "";
+        const kindAttr = secKind ? ` data-sec-kind="${secKind}"` : "";
 
         const isQa = /(?:复盘|问答|问题与答案)/.test(cleanTitle);
         const qaItems = isQa ? parseQaItems(section.content) : null;
         if (qaItems) {
-          return `<section class="content-section" data-section-idx="${index}">
+          return `<section class="content-section"${kindAttr} data-section-idx="${index}">
             <div class="section-heading-row">
               <h3 id="${id}" class="toc-anchor">${escapeHtml(cleanTitle)}</h3>
               <div class="section-actions">
@@ -1919,7 +2279,7 @@
 
         const rendered = renderMarkdown(section.content, note, index);
         rendered.subHeadings.forEach((sub) => tocEntries.push({ id: sub.id, title: sub.title, sub: true }));
-        return `<section class="content-section" data-section-idx="${index}">
+        return `<section class="content-section"${kindAttr} data-section-idx="${index}">
           <div class="section-heading-row">
             <h3 id="${id}" class="toc-anchor">${escapeHtml(cleanTitle)}</h3>
             <div class="section-actions">${copyBtn}</div>
@@ -1952,7 +2312,27 @@
         <span class="reader-meta-dot" aria-hidden="true">·</span>
         <span>${escapeHtml(displayType(note.type))}</span>
         <span class="reader-meta-dot" aria-hidden="true">·</span>
-        <span>约 ${readTime} 分钟阅读</span>
+        <span>约 ${readTime} 分钟</span>
+        <span class="reader-meta-dot" aria-hidden="true">·</span>
+        <span id="readerTimeLeft">剩约 ${readTime} 分钟</span>
+        ${(() => {
+          const catNotes = notes.filter((item) => item.categoryLabel === note.categoryLabel);
+          const idx = catNotes.findIndex((item) => item.id === note.id);
+          return idx >= 0 && catNotes.length
+            ? `<span class="reader-meta-dot" aria-hidden="true">·</span><span>${escapeHtml(CATEGORY_SHORT[note.categoryLabel] || note.categoryLabel)} ${idx + 1}/${catNotes.length}</span>`
+            : "";
+        })()}
+        ${(() => {
+          const isRead = state.visited.has(note.id);
+          return `<button class="reader-meta-pill-btn${isRead ? " is-read" : ""}" id="toggleReadStateBtn" type="button" aria-pressed="${isRead}">${isRead ? "已读 ✓" : "标为已读"}</button>`;
+        })()}
+        ${(() => {
+          if (!hasMp3) return "";
+          const savedSec = Number(localStorage.getItem(audioPosKey(note.id))) || 0;
+          return savedSec > 2
+            ? `<button class="reader-meta-pill-btn is-audio" id="resumeAudioChip" type="button">继续收听 ${formatTime(savedSec)}</button>`
+            : "";
+        })()}
       </div>
       ${leadSectionHtml}
       ${metaStripsHtml}
@@ -1985,8 +2365,35 @@
     els.detail.querySelector(".fav-btn")?.addEventListener("click", (e) => {
       toggleFavorite(e.currentTarget.dataset.favId);
     });
+    els.detail.querySelector("#toggleReadStateBtn")?.addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      const nowRead = !state.visited.has(note.id);
+      if (nowRead) state.visited.add(note.id);
+      else state.visited.delete(note.id);
+      saveVisited(state.visited);
+      btn.classList.toggle("is-read", nowRead);
+      btn.setAttribute("aria-pressed", String(nowRead));
+      btn.textContent = nowRead ? "已读 ✓" : "标为已读";
+      if (els.tree) {
+        const prevTop = els.tree.scrollTop;
+        renderTree();
+        els.tree.scrollTop = prevTop;
+      }
+    });
+    els.detail.querySelector("#resumeAudioChip")?.addEventListener("click", () => {
+      openPodcastPlayer(note, apTrackId, true);
+    });
     els.detail.querySelectorAll("[data-open-theme]").forEach((button) =>
       button.addEventListener("click", () => openThemeModal(button.dataset.openTheme))
+    );
+    els.detail.querySelectorAll("[data-search-tag]").forEach((button) =>
+      button.addEventListener("click", () => {
+        const tag = button.dataset.searchTag || "";
+        if (!tag) return;
+        state.searchCategory = "ALL";
+        els.homeSearch.value = tag;
+        openSearch();
+      })
     );
     els.detail.querySelectorAll(".person-filter").forEach((button) =>
       button.addEventListener("click", () => {
@@ -2032,14 +2439,97 @@
 
     renderToc(tocEntries);
     updateTopNavActive();
+    applyExcerptEchoes(note.id);
+
+    const highlightQuery = state.pendingHighlight.trim();
+    state.pendingHighlight = "";
+    state.activeHighlight = highlightQuery;
+    let firstHit = null;
+    if (highlightQuery) {
+      const re = new RegExp(escapeRegExp(highlightQuery), "gi");
+      const hitNodes = [];
+      els.detail.querySelectorAll(".content-section").forEach((sec) => {
+        const walker = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const parent = node.parentElement;
+            if (!parent) return NodeFilter.FILTER_REJECT;
+            if (parent.closest("button, code, h4, mark, script, style, .section-actions")) {
+              return NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        let tn;
+        while ((tn = walker.nextNode())) {
+          if (re.test(tn.nodeValue)) hitNodes.push(tn);
+          re.lastIndex = 0;
+        }
+      });
+      const hitMarks = [];
+      for (const tn of hitNodes) {
+        const text = tn.nodeValue;
+        re.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let last = 0;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          if (!m[0]) break;
+          if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+          const mk = document.createElement("mark");
+          mk.className = hitMarks.length === 0 ? "reader-search-hit is-first" : "reader-search-hit";
+          mk.textContent = m[0];
+          hitMarks.push(mk);
+          frag.appendChild(mk);
+          last = m.index + m[0].length;
+        }
+        if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+        tn.parentNode?.replaceChild(frag, tn);
+      }
+      if (hitMarks.length > 0) {
+        firstHit = hitMarks[0];
+        let hitIdx = 0;
+        const metaRow = els.detail.querySelector(".reader-meta");
+        if (metaRow) {
+          const banner = document.createElement("div");
+          banner.className = "reader-hit-banner";
+          banner.innerHTML = `<span class="hit-label">已定位「${escapeHtml(highlightQuery)}」· <b id="hitCounter">1</b> / ${hitMarks.length}</span>${hitMarks.length > 1 ? '<button class="hit-nav-btn" type="button" data-hit-dir="-1" aria-label="上一处匹配">‹ 上一处</button><button class="hit-nav-btn" type="button" data-hit-dir="1" aria-label="下一处匹配">下一处 ›</button>' : ""}<button class="hit-clear-btn" type="button">清除高亮</button>`;
+          const jumpHit = (nextIdx) => {
+            hitMarks[hitIdx]?.classList.remove("is-first");
+            hitIdx = ((nextIdx % hitMarks.length) + hitMarks.length) % hitMarks.length;
+            const cur = hitMarks[hitIdx];
+            cur.classList.add("is-first");
+            const counter = banner.querySelector("#hitCounter");
+            if (counter) counter.textContent = String(hitIdx + 1);
+            cur.scrollIntoView({ behavior: "smooth", block: "center" });
+          };
+          banner.querySelectorAll("[data-hit-dir]").forEach((navBtn) =>
+            navBtn.addEventListener("click", () => jumpHit(hitIdx + Number(navBtn.dataset.hitDir)))
+          );
+          banner.querySelector(".hit-clear-btn")?.addEventListener("click", () => {
+            els.detail.querySelectorAll("mark.reader-search-hit").forEach((mk) => {
+              mk.replaceWith(document.createTextNode(mk.textContent || ""));
+            });
+            els.detail.normalize();
+            banner.remove();
+            state.activeHighlight = "";
+          });
+          metaRow.insertAdjacentElement("afterend", banner);
+        }
+      }
+    }
 
     els.detail.classList.remove("is-entering");
     void els.detail.offsetWidth;
     els.detail.classList.add("is-entering");
 
     requestAnimationFrame(() => {
-      const savedTop = Number(localStorage.getItem(scrollStorageKey(note.id))) || 0;
-      window.scrollTo({ top: savedTop });
+      if (firstHit) {
+        firstHit.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        const savedTop = Number(localStorage.getItem(scrollStorageKey(note.id))) || 0;
+        window.scrollTo({ top: savedTop });
+      }
       updateTocActive();
       updateReadingProgress();
     });
@@ -2047,6 +2537,7 @@
 
   /* Navigation */
   function openReader() {
+    $("siteHeader")?.classList.remove("is-scrolled");
     document.body.classList.remove("home-view");
     document.body.classList.add("reader-view");
     els.reader.setAttribute("aria-hidden", "false");
@@ -2054,20 +2545,96 @@
     renderDetail();
   }
 
+  const HOME_ACT_KEY = "qifan-home-act";
+  const HOME_SCROLL_KEY = "qifan-home-scroll";
+
+  if ("scrollRestoration" in history) {
+    try { history.scrollRestoration = "manual"; } catch {}
+  }
+
+  function detectLiveHomeAct() {
+    const ids = ["top", "journey", "tools"];
+    const y = window.scrollY || 0;
+    let closest = 0;
+    let minD = Infinity;
+    ids.forEach((id, idx) => {
+      const el = $(id);
+      if (!el) return;
+      const d = Math.abs(el.offsetTop - y);
+      if (d < minD) {
+        minD = d;
+        closest = idx;
+      }
+    });
+    return closest;
+  }
+
+  function saveHomeReturnPos() {
+    const actIdx = detectLiveHomeAct();
+    const y = Math.max(0, Math.round(window.scrollY || 0));
+    state.lastHomeActIdx = actIdx;
+    state.lastHomeScrollY = y;
+    try {
+      sessionStorage.setItem(HOME_ACT_KEY, String(actIdx));
+      sessionStorage.setItem(HOME_SCROLL_KEY, String(y));
+    } catch {}
+  }
+
+  function loadHomeReturnPos() {
+    let actIdx = Number(state.lastHomeActIdx) || 0;
+    let y = Number(state.lastHomeScrollY) || 0;
+    try {
+      const sa = sessionStorage.getItem(HOME_ACT_KEY);
+      const sy = sessionStorage.getItem(HOME_SCROLL_KEY);
+      if (sa !== null && Number.isFinite(Number(sa))) actIdx = Math.max(0, Math.min(2, Number(sa)));
+      if (sy !== null && Number.isFinite(Number(sy))) y = Math.max(0, Number(sy));
+    } catch {}
+    return { actIdx, y };
+  }
+
   function showHome(opts = {}) {
-    const { pushHash = true } = opts;
+    const { pushHash = true, restorePosition = false } = opts;
+    const wasReader = document.body.classList.contains("reader-view");
+    hideSelectionToolbar();
     closeAudioPlayer();
+    if (pushHash) syncUrlHash("");
+
+    // Already on homepage: smooth-scroll back to Act 1 top
+    if (!wasReader) {
+      if (restorePosition) return;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.QIFAN_CELESTIAL?.refreshHomeChrome();
+      return;
+    }
+
+    // Returning from reader: ALWAYS snap instantaneously on the SAME frame (never smooth-scroll from reader scrollY)
+    const prevScrollBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "auto";
     document.body.classList.remove("reader-view");
     document.body.classList.add("home-view");
     els.reader.classList.remove("article-open");
     closeMobileToc();
     els.reader.setAttribute("aria-hidden", "true");
     els.backToTop?.classList.remove("is-visible");
-    if (pushHash) syncUrlHash("");
     renderHome();
     updateTopNavActive();
     updateReadingProgress();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const pos = restorePosition ? loadHomeReturnPos() : { actIdx: 0, y: 0 };
+    const useDesktopActSnap = window.innerWidth > 900 && window.innerHeight >= 700;
+    const applyInstantPos = () => {
+      if (useDesktopActSnap && window.QIFAN_CELESTIAL?.scrollToAct) {
+        window.QIFAN_CELESTIAL.scrollToAct(pos.actIdx, { instant: true });
+      } else {
+        window.scrollTo({ top: pos.y, behavior: "instant" });
+      }
+      window.QIFAN_CELESTIAL?.refreshHomeChrome();
+    };
+    applyInstantPos();
+    requestAnimationFrame(() => {
+      applyInstantPos();
+      document.documentElement.style.scrollBehavior = prevScrollBehavior;
+    });
   }
 
   function openCategory(category) {
@@ -2078,12 +2645,17 @@
   }
 
   function openArticle(id, opts = {}) {
-    const { pushHash = true } = opts;
+    const { pushHash = true, highlightQuery = "", saveOrigin = true } = opts;
     const note = notes.find((item) => item.id === id);
     if (!note) return;
+    if (saveOrigin && document.body.classList.contains("home-view")) {
+      saveHomeReturnPos();
+    }
+    hideSelectionToolbar();
     closeAudioPlayer();
     state.selectedId = id;
     state.openCategory = note.categoryLabel;
+    state.pendingHighlight = String(highlightQuery || "").trim();
     state.visited.add(id);
     saveVisited(state.visited);
     recordHistory(id);
@@ -2213,8 +2785,9 @@
         syncSearchActive();
       });
       btn.addEventListener("click", () => {
+        const q = els.homeSearch.value.trim();
         closeSearch();
-        openArticle(btn.dataset.searchId);
+        openArticle(btn.dataset.searchId, { highlightQuery: q });
       });
     });
   }
@@ -2383,6 +2956,42 @@
       return;
     }
 
+    if (tab === "excerpts") {
+      const excerpts = loadExcerpts();
+      if (!excerpts.length) {
+        els.libraryBody.innerHTML = '<div class="empty">还没有划词摘录。<br>在阅读页选中任意一段文字，点击悬浮工具栏的「收进摘录」，即可永久保存在这里并同步到首页第三幕。</div>';
+        return;
+      }
+      els.libraryBody.innerHTML = excerpts
+        .map(
+          (ex) => `
+          <div class="drawer-item">
+            <button class="drawer-item-main" type="button" data-lib-note="${escapeHtml(ex.noteId)}">
+              <div class="drawer-item-meta"><span>${escapeHtml(ex.categoryLabel || "精读")}</span><span>${escapeHtml(ex.order || "")}</span></div>
+              <div class="drawer-item-title">${escapeHtml(prettyTitle(ex.title || ""))}</div>
+              <p class="excerpt-quote-text">${escapeHtml(ex.text)}</p>
+            </button>
+            <button class="drawer-remove" type="button" data-del-excerpt="${escapeHtml(ex.id)}" title="删除摘录" aria-label="删除摘录">×</button>
+          </div>`
+        )
+        .join("");
+      els.libraryBody.querySelectorAll("[data-lib-note]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          closeLibraryDrawer();
+          openArticle(btn.dataset.libNote);
+        })
+      );
+      els.libraryBody.querySelectorAll("[data-del-excerpt]").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          deleteExcerpt(btn.dataset.delExcerpt);
+          renderLibraryTab("excerpts");
+          renderActDailySlot(2);
+          if (document.body.classList.contains("reader-view")) applyExcerptEchoes(state.selectedId);
+        })
+      );
+      return;
+    }
+
     if (tab === "recent") {
       const recentNotes = loadJsonArray(HISTORY_KEY).map((id) => notes.find((n) => n.id === id)).filter(Boolean);
       if (!recentNotes.length) {
@@ -2543,13 +3152,24 @@
   }
 
   /* Wire events */
-  $("brandHome").addEventListener("click", () => showHome());
-  $("backHome").addEventListener("click", () => showHome());
+  $("brandHome").addEventListener("click", () => {
+    const inReader = document.body.classList.contains("reader-view");
+    showHome({ restorePosition: inReader });
+  });
+  $("backHome").addEventListener("click", () => showHome({ restorePosition: true }));
   $("continueReading").addEventListener("click", () => openArticle(state.selectedId));
   $("navSearch").addEventListener("click", openSearch);
   $("navThemes")?.addEventListener("click", () => openThemeModal());
   $("navLibrary")?.addEventListener("click", () => openLibraryDrawer());
   $("heroSearchTrigger").addEventListener("click", openSearch);
+  $("actLinkExcerpts")?.addEventListener("click", () => openLibraryDrawer("excerpts"));
+  $("actLinkContinue")?.addEventListener("click", () => openArticle(state.selectedId));
+  $("actLinkLucky")?.addEventListener("click", openLuckyArticle);
+  $("actOpenThemes")?.addEventListener("click", () => openThemeModal(null, "themes"));
+  $("actOpenScenarios")?.addEventListener("click", () => openThemeModal(null, "scenarios"));
+  $("actOpenStats")?.addEventListener("click", () => openLibraryDrawer("stats"));
+  $("actOpenFav")?.addEventListener("click", () => openLibraryDrawer("fav"));
+  $("actOpenLucky")?.addEventListener("click", openLuckyArticle);
   els.searchClose.addEventListener("click", closeSearch);
   els.searchBackdrop.addEventListener("click", closeSearch);
   els.themeClose?.addEventListener("click", closeThemeModal);
@@ -2577,6 +3197,11 @@
   document.querySelectorAll("[data-font-size]").forEach((btn) => {
     if (btn.tagName === "BUTTON") {
       btn.addEventListener("click", () => applyFontSize(btn.dataset.fontSize));
+    }
+  });
+  document.querySelectorAll("[data-font-family]").forEach((btn) => {
+    if (btn.tagName === "BUTTON") {
+      btn.addEventListener("click", () => applyFontFamily(btn.dataset.fontFamily));
     }
   });
   document.querySelectorAll("[data-paper-tone]").forEach((btn) => {
@@ -2607,8 +3232,9 @@
       syncSearchActive();
     } else if (event.key === "Enter" && state.searchMatches[state.searchIndex]) {
       const target = state.searchMatches[state.searchIndex];
+      const q = els.homeSearch.value.trim();
       closeSearch();
-      openArticle(target.id);
+      openArticle(target.id, { highlightQuery: q });
     }
   });
 
@@ -2665,8 +3291,8 @@
 
   function syncRouteFromUrl() {
     const hashId = parseHashNoteId();
-    if (hashId) openArticle(hashId, { pushHash: false });
-    else showHome({ pushHash: false });
+    if (hashId) openArticle(hashId, { pushHash: false, saveOrigin: false });
+    else showHome({ pushHash: false, restorePosition: true });
   }
 
   window.addEventListener("popstate", syncRouteFromUrl);
@@ -2777,14 +3403,99 @@
     foldResizeTimer = window.setTimeout(restoreRatioOnFoldChange, 140);
   });
 
+  /* Selection floating toolbar (copy / save excerpt) */
+  const selToolbar = $("selectionToolbar");
+  const selCopyBtn = $("selCopyBtn");
+  const selSaveBtn = $("selSaveBtn");
+  let lastSelectedText = "";
+
+  function hideSelectionToolbar() {
+    if (!selToolbar) return;
+    selToolbar.hidden = true;
+    lastSelectedText = "";
+    if (selSaveBtn) selSaveBtn.textContent = "收进摘录";
+  }
+
+  function updateSelectionToolbar() {
+    if (!selToolbar || !document.body.classList.contains("reader-view")) {
+      hideSelectionToolbar();
+      return;
+    }
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      hideSelectionToolbar();
+      return;
+    }
+    const text = sel.toString().replace(/\s+/g, " ").trim();
+    if (text.length < 4 || text.length > 500) {
+      hideSelectionToolbar();
+      return;
+    }
+    const range = sel.getRangeAt(0);
+    const common = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer
+      : range.commonAncestorContainer.parentElement;
+    if (!common || !els.detail.contains(common) || common.closest("textarea, input, button")) {
+      hideSelectionToolbar();
+      return;
+    }
+    const rect = range.getBoundingClientRect();
+    if (!rect.width && !rect.height) {
+      hideSelectionToolbar();
+      return;
+    }
+    lastSelectedText = text;
+    if (selSaveBtn) selSaveBtn.textContent = "收进摘录";
+    const clampedLeft = Math.min(Math.max(rect.left + rect.width / 2, 92), window.innerWidth - 92);
+    const topPos = Math.max(rect.top - 10, 68);
+    selToolbar.style.left = `${Math.round(clampedLeft)}px`;
+    selToolbar.style.top = `${Math.round(topPos)}px`;
+    selToolbar.hidden = false;
+  }
+
+  els.detail.addEventListener("mouseup", () => window.setTimeout(updateSelectionToolbar, 10));
+  els.detail.addEventListener("touchend", () => window.setTimeout(updateSelectionToolbar, 60));
+  document.addEventListener("selectionchange", () => {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) hideSelectionToolbar();
+  });
+  selToolbar?.addEventListener("mousedown", (e) => e.preventDefault());
+  selCopyBtn?.addEventListener("click", () => {
+    if (!lastSelectedText) return;
+    copyTextWithFallback(lastSelectedText).then(() => {
+      selCopyBtn.textContent = "已复制";
+      window.setTimeout(() => {
+        selCopyBtn.textContent = "复制";
+        hideSelectionToolbar();
+      }, 800);
+    });
+  });
+  selSaveBtn?.addEventListener("click", () => {
+    if (!lastSelectedText) return;
+    const saved = saveExcerpt(state.selectedId, lastSelectedText);
+    selSaveBtn.textContent = saved ? "已收进摘录" : "已存在";
+    if (saved) applyExcerptEchoes(state.selectedId);
+    window.setTimeout(() => {
+      hideSelectionToolbar();
+      window.getSelection()?.removeAllRanges();
+    }, 850);
+  });
+
+  $("actRefreshAllDaily")?.addEventListener("click", () => {
+    state.dailyOffsets = state.dailyOffsets.map((n) => n + 1);
+    renderActTripleDaily();
+  });
+  window.addEventListener("scroll", hideSelectionToolbar, { passive: true });
+
   /* Init */
   applyFontSize(localStorage.getItem(FONT_KEY) || "md");
+  applyFontFamily(localStorage.getItem(FONT_FAMILY_KEY) || "sans");
   applyPaperTone(localStorage.getItem(PAPER_KEY) || "white");
   applyFocusMode(localStorage.getItem(FOCUS_KEY) === "true");
   applyFoldSplit(localStorage.getItem(SPLIT_KEY) === "true");
   renderHome();
   const initialHashId = parseHashNoteId();
   if (initialHashId) {
-    openArticle(initialHashId, { pushHash: false });
+    openArticle(initialHashId, { pushHash: false, saveOrigin: false });
   }
 })();

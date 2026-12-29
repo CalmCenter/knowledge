@@ -1,19 +1,21 @@
 /* Lightweight network-first Service Worker for offline reading (skips MP3 audio so storage stays lean) */
-const CACHE_NAME = "qifan-kb-v20261225";
+const CACHE_NAME = "qifan-kb-v20261229l";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./assets/images/app-icon.svg",
-  "./assets/css/styles.css?v=20261225",
-  "./assets/css/tokens.css?v=20261225",
-  "./assets/css/base.css?v=20261225",
-  "./assets/css/layout.css?v=20261225",
-  "./assets/css/components.css?v=20261225",
-  "./assets/css/responsive.css?v=20261225",
-  "./assets/js/data.js?v=20261225",
-  "./assets/js/audio-map.js?v=20261225",
-  "./assets/js/app.js?v=20261225"
+  "./assets/css/styles.css?v=20261229l",
+  "./assets/css/tokens.css?v=20261229l",
+  "./assets/css/base.css?v=20261229l",
+  "./assets/css/layout.css?v=20261229l",
+  "./assets/css/components.css?v=20261229l",
+  "./assets/css/responsive.css?v=20261229l",
+  "./assets/css/celestial.css?v=20261229l",
+  "./assets/js/data.js?v=20261229l",
+  "./assets/js/audio-map.js?v=20261229l",
+  "./assets/js/app.js?v=20261229l",
+  "./assets/js/celestial.js?v=20261229l"
 ];
 
 self.addEventListener("install", (event) => {

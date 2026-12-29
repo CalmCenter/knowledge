@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" id="themeColorMeta" content="#f1f4f2">
+  <meta name="theme-color" id="themeColorMeta" content="#f4f4f7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,24 +13,28 @@
   <meta property="og:title" content="qifan 知识库">
   <meta property="og:description" content="把零散资料沉淀为可复用的知识：198 篇精读内容、44 个核心主题、198 集 AI 播客音频。">
   <meta property="og:url" content="https://calmcenter.github.io/knowledge/">
-  <link rel="manifest" href="manifest.webmanifest?v=20261225">
-  <link rel="icon" type="image/svg+xml" href="assets/images/app-icon.svg">
-  <link rel="apple-touch-icon" href="assets/images/app-icon.svg">
+  <link rel="manifest" href="manifest.webmanifest?v=20261229l">
+  <link rel="icon" type="image/svg+xml" href="assets/images/app-icon.svg?v=20261229l">
+  <link rel="apple-touch-icon" href="assets/images/app-icon.svg?v=20261229l">
   <title>qifan 知识库</title>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261225">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261229l">
 </head>
 <body class="home-view">
+  <div class="paper-grain" aria-hidden="true"></div>
   <header class="site-header" id="siteHeader">
     <div class="site-nav">
-      <button class="brand" id="brandHome" type="button" aria-label="返回知识库首页">
+      <button class="brand" id="brandHome" type="button" aria-label="返回知识库首页" title="返回首页">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect width="24" height="24" rx="6" fill="currentColor"></rect>
-            <path d="M12 7.2c-1.5-1-3.3-1.2-5-.6a.6.6 0 0 0-.4.57v8.25c0 .41.4.7.79.56 1.55-.54 3.2-.36 4.61.52 1.41-.88 3.06-1.06 4.61-.52.39.14.79-.15.79-.56V7.17a.6.6 0 0 0-.4-.57c-1.7-.6-3.5-.4-5 .6Z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path>
-            <path d="M12 7.2v9.3" stroke="#fff" stroke-width="1.4" stroke-linecap="round"></path>
+          <svg viewBox="0 0 38 28" width="32" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="19" cy="14.8" rx="15.5" ry="5.8" transform="rotate(-17 19 14.8)" stroke="#C59E52" stroke-width="1.5" stroke-opacity="0.92"></ellipse>
+            <path class="mark-ink" d="M19 8.2c-2.3-1.4-5.1-1.8-7.7-.9a.9.9 0 0 0-.6.86v11.3c0 .6.6 1 1.2.8 2.3-.76 4.8-.5 7.1.76 2.3-1.26 4.8-1.52 7.1-.76.6.2 1.2-.2 1.2-.8V8.16a.9.9 0 0 0-.6-.86c-2.6-.9-5.4-.5-7.7.9Z" fill="var(--color-bg)" stroke="#3B2E6E" stroke-width="1.5" stroke-linejoin="round"></path>
+            <path class="mark-ink" d="M19 8.2v12.8" stroke="#3B2E6E" stroke-width="1.35" stroke-linecap="round"></path>
+            <path d="M29.4 3.4l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75.75-2.05Z" fill="#C59E52"></path>
           </svg>
         </span>
-        <span class="brand-text">qifan <strong>知识库</strong></span>
+        <span class="brand-text">qifan</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-sub">ARCHIVE</span>
       </button>
       <div class="site-nav-right">
         <nav class="top-links" id="topCategories" aria-label="知识库分类"></nav>
@@ -53,28 +57,128 @@
     <div class="reading-progress" aria-hidden="true"><span id="readingProgress"></span></div>
   </header>
 
+  <nav class="act-rail" id="actRail" aria-label="页面导航">
+    <button class="act-rail-btn active" type="button" data-act-idx="0" aria-label="回到首屏"><span class="rail-no">01</span><i class="rail-mark"></i></button>
+    <button class="act-rail-btn" type="button" data-act-idx="1" aria-label="前往知识星盘"><span class="rail-no">02</span><i class="rail-mark"></i></button>
+    <button class="act-rail-btn" type="button" data-act-idx="2" aria-label="前往随身工具"><span class="rail-no">03</span><i class="rail-mark"></i></button>
+    <span class="act-rail-divider" aria-hidden="true"></span>
+    <button class="bp-toggle-btn" id="bpToggleBtn" type="button" aria-label="切换蓝图透视模式 (Shift+B / 双击 X)" title="蓝图透视 (Shift + B / 双击 X)">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 3v18"></path></svg>
+    </button>
+  </nav>
+
   <main class="home" id="homeView">
-    <section class="hero">
-      <div class="hero-copy">
-        <h1>把零散资料，<br><span>沉淀为可复用的知识</span></h1>
-        <p class="hero-subtitle" id="heroStats">阅读、沟通、社交与历史，随时可查、反复精读。</p>
-        <div class="hero-actions">
-          <button class="primary-action" id="continueReading" type="button">
+    <!-- ACT 1: Orbital Hero -->
+    <section class="screen-act celestial-hero" id="top">
+      <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="hero-stage">
+        <div class="identity-pill hero-anim" style="--delay: 0.04s;">
+          <svg class="gold-diamond" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M6 0l1.8 4.2L12 6l-4.2 1.8L6 12 4.2 7.8 0 6l4.2-1.8L6 0z"></path></svg>
+          <strong>qifan 档案室</strong>
+          <span class="sep">|</span>
+          <span id="heroPillMeta">198 篇精读 · 44 主题 · 198 集播客</span>
+        </div>
+        <h1 class="celestial-title hero-anim" style="--delay: 0.14s;"><span>把零散资料，</span><span>沉淀为知识</span></h1>
+        <p class="celestial-subtitle hero-anim" style="--delay: 0.24s;">经典、情绪、读书、饭局与历史</p>
+        <p class="celestial-lead hero-anim" style="--delay: 0.34s;">立足真实处境，将经典典籍与课程内容整理为可检索、可聆听、可复用的个人知识体系。</p>
+        <div class="celestial-ctas hero-anim" style="--delay: 0.44s;">
+          <button class="cta-primary js-magnetic" id="continueReading" type="button">
             <span>继续上次阅读</span>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
           </button>
-          <button class="hero-text-link" id="heroSearchTrigger" type="button">搜索全部内容 →</button>
+          <button class="cta-secondary js-magnetic" id="heroSearchTrigger" type="button">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+            <span>检索全库<span class="kbd-hint"> (Ctrl K)</span></span>
+          </button>
         </div>
+        <p class="hero-helper hero-anim" id="heroStats" style="--delay: 0.52s;">阅读、沟通、社交与历史，随时可查、反复精读。</p>
       </div>
-      <div class="hero-spot" id="heroSpot"></div>
+      <div class="hero-horizon-links hero-anim" style="--delay: 0.62s;">
+        <button class="horizon-link" id="heroJumpChart" type="button"><span>02</span><b>探索五轨知识星盘</b><span aria-hidden="true">↓</span></button>
+        <span class="horizon-sep" aria-hidden="true"></span>
+        <button class="horizon-link" id="heroJumpDaily" type="button"><span>03</span><b>今日签与随身工具</b><span aria-hidden="true">↓</span></button>
+      </div>
     </section>
 
-    <section class="home-section">
-      <div class="section-heading">
-        <h2>知识分类</h2>
-        <p>选择任一领域，从上次停留处接着读。</p>
+    <!-- ACT 2: Full-Stage Being-Exact Animated 5-Track SVG Astrolabe -->
+    <section class="screen-act act-bright journey" id="journey" data-track="0">
+      <svg class="chart-stage-svg" id="chartStageSvg" aria-hidden="true"></svg>
+      <div class="act-inner reveal-block">
+        <div class="chart-shell" id="chartShell">
+          <div class="chart-spacer" id="chartSpacer" aria-hidden="true">
+            <div class="astro-telemetry" id="astroTelemetry">TRACK 01 · AZ 054° · R 0.44</div>
+          </div>
+          <div class="dossier-stage tracks-col">
+            <div class="journey-head">
+              <div class="act-kicker">02 · 知识星盘 · ARCHIVE</div>
+              <h2 class="journey-heading">五大知识领域</h2>
+            </div>
+            <div class="track-dial" id="trackDial" role="tablist" aria-label="切换知识主线"></div>
+            <div class="dossier-bezel js-spotlight" id="dossierBezel">
+              <span class="dossier-anchor" id="dossierAnchor" aria-hidden="true"></span>
+              <span class="dossier-glow" aria-hidden="true"></span>
+              <div class="dossier-bezel-inner">
+                <span class="dossier-sheen" aria-hidden="true"></span>
+                <div id="dossierPanel"></div>
+                <div class="dossier-foot" id="dossierFoot">
+                  <div class="orbit-progress">
+                    <div class="orbit-dots" id="orbitDots" aria-hidden="true"></div>
+                    <span class="orbit-status" id="dossierProgress">EXPLORED 1 / 5 · ORBIT LOCKED</span>
+                  </div>
+                  <div class="dossier-arrows">
+                    <button id="dossierPrev" type="button" aria-label="上一个主线">‹</button>
+                    <button id="dossierNext" type="button" aria-label="下一个主线">›</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="category-grid" id="homeCategories"></div>
+    </section>
+
+    <!-- ACT 3: Minimal Centered Single Daily Quote Bookmark Card -->
+    <section class="screen-act act-stone contact" id="tools">
+      <svg class="contact-horizon-svg" viewBox="0 0 1440 210" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M-80 220 Q720 34 1520 220" fill="none" stroke="rgba(197,158,82,0.34)" stroke-width="1.25"></path>
+        <path d="M-80 236 Q720 88 1520 236" fill="none" stroke="rgba(59,46,110,0.14)" stroke-width="0.95" stroke-dasharray="4 8"></path>
+        <path d="M720 112l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8z" fill="rgba(197,158,82,0.52)"></path>
+      </svg>
+      <div class="act-inner contact-inner reveal-block">
+        <div class="contact-single-wrap">
+          <div class="act-header contact-head contact-head-centered">
+            <div class="act-kicker">03 · 今日签 · DAILY READ</div>
+            <h2>今日一签，静读片刻</h2>
+            <p>每天留住一句话；点击卡片可翻转复制或导出竖图。</p>
+          </div>
+
+          <div class="channel-flip-wrap daily-solo-card js-spotlight js-tilt" id="dailyFlipCard0" role="button" tabindex="0" aria-label="今日签：点击翻转查看更多操作" aria-pressed="false">
+            <div class="flip-rotor">
+              <div class="channel flip-face flip-front">
+                <span class="channel-glow" aria-hidden="true"></span>
+                <div class="channel-surface daily-solo-surface" id="actDailyFront0"></div>
+              </div>
+              <div class="channel flip-face flip-back">
+                <span class="channel-glow" aria-hidden="true"></span>
+                <div class="channel-surface flip-back-surface daily-solo-surface" id="actDailyBack0"></div>
+              </div>
+            </div>
+          </div>
+
+          <nav class="daily-solo-links" aria-label="阅读快捷入口">
+            <button type="button" id="actLinkExcerpts">摘录本</button>
+            <span class="solo-sep" aria-hidden="true">·</span>
+            <button type="button" id="actLinkContinue">接着读</button>
+            <span class="solo-sep" aria-hidden="true">·</span>
+            <button type="button" id="actLinkLucky">随手一篇</button>
+          </nav>
+        </div>
+
+        <footer class="site-colophon">
+          <div class="colophon-left"><span class="colophon-star" aria-hidden="true">✦</span><span><strong>qifan 知识库</strong> · 个人精读档案室</span></div>
+          <div class="colophon-right">结构化归档 · 本地优先 · 可检索与聆听</div>
+        </footer>
+      </div>
     </section>
   </main>
 
@@ -99,7 +203,7 @@
     <article class="reader-panel" id="readerPanel">
       <div class="mobile-reader-bar">
         <div class="mobile-reader-left">
-          <button id="mobileBack" type="button">← 文章</button>
+          <button id="mobileBack" type="button">← 选篇</button>
           <button id="foldChaptersBtn" class="fold-only-btn" type="button" aria-expanded="false" aria-controls="chapterNav">选篇</button>
           <button id="foldSplitToggle" class="fold-only-btn" type="button" aria-pressed="false">分栏</button>
         </div>
@@ -124,6 +228,10 @@
             <button type="button" data-font-size="md" aria-checked="true">中</button>
             <button type="button" data-font-size="lg" aria-checked="false">大</button>
           </div>
+          <div class="font-segmented" role="radiogroup" aria-label="正文字体">
+            <button type="button" data-font-family="sans" aria-checked="true" title="黑体">黑</button>
+            <button type="button" data-font-family="serif" aria-checked="false" title="衬线宋体">宋</button>
+          </div>
           <div class="paper-swatches" role="radiogroup" aria-label="纸面底色">
             <button type="button" class="swatch swatch-white" data-paper-tone="white" title="纸白" aria-label="纸白" aria-checked="true"></button>
             <button type="button" class="swatch swatch-warm" data-paper-tone="warm" title="暖纸" aria-label="暖纸" aria-checked="false"></button>
@@ -131,7 +239,10 @@
             <button type="button" class="swatch swatch-dark" data-paper-tone="dark" title="夜间" aria-label="夜间" aria-checked="false"></button>
           </div>
         </div>
-        <div class="toc-title">本文目录</div>
+        <div class="toc-title-row">
+          <div class="toc-title">本文目录</div>
+          <span class="toc-read-meta" id="tocReadMeta" aria-live="polite"></span>
+        </div>
         <nav id="articleToc"></nav>
       </div>
     </aside>
@@ -256,6 +367,7 @@
       </div>
       <div class="drawer-tabs" role="tablist" aria-label="记录分类">
         <button type="button" role="tab" data-lib-tab="fav" aria-selected="true">收藏</button>
+        <button type="button" role="tab" data-lib-tab="excerpts" aria-selected="false">摘录</button>
         <button type="button" role="tab" data-lib-tab="recent" aria-selected="false">最近</button>
         <button type="button" role="tab" data-lib-tab="stats" aria-selected="false">进度</button>
       </div>
@@ -272,13 +384,22 @@
     <button class="lightbox-x" id="lightboxBtn" type="button" aria-label="关闭">×</button>
   </div>
 
-  <script src="assets/js/data.js?v=20261225"></script>
-  <script src="assets/js/audio-map.js?v=20261225"></script>
-  <script src="assets/js/app.js?v=20261225"></script>
+  <div class="selection-toolbar" id="selectionToolbar" role="toolbar" aria-label="划词操作" hidden>
+    <button type="button" id="selCopyBtn">复制</button>
+    <span class="sel-sep" aria-hidden="true"></span>
+    <button type="button" id="selSaveBtn">收进摘录</button>
+  </div>
+
+  <!-- Double-click Logo Dual-Metal Sculpture Easter Egg (dynamically mounted by celestial.js) -->
+
+  <script src="assets/js/data.js?v=20261229l"></script>
+  <script src="assets/js/audio-map.js?v=20261229l"></script>
+  <script src="assets/js/celestial.js?v=20261229l"></script>
+  <script src="assets/js/app.js?v=20261229l"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("sw.js?v=20261225").catch(function () {});
+        navigator.serviceWorker.register("sw.js?v=20261229l").catch(function () {});
       });
     }
   </script>

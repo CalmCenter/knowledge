@@ -233,22 +233,32 @@
 }
 
 @media (max-width: 900px) {
+  .site-nav {
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .site-nav-right {
+    gap: 10px;
+  }
+
   .nav-tool-text,
   .nav-search-text {
     display: none;
   }
 
   .nav-tools {
-    gap: 6px;
-    padding-left: 12px;
+    gap: 4px;
+    padding-left: 10px;
   }
 
   .top-links {
-    gap: 14px;
+    gap: 10px;
   }
 
   .top-links button {
-    font-size: 13.5px;
+    font-size: 12.5px;
+    white-space: nowrap;
   }
 }
 
